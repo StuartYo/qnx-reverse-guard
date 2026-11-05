@@ -1,0 +1,19 @@
+# build output
+build/
+*.o
+*.tmp
+core
+core.*
+
+# QNX SDP, images and licences never go into the repo
+qnx800/
+*.qnxlicense
+*.img
+*.qcow2
+output/
+
+# secrets
+.env
+.env.*
+*.key
+*.pem

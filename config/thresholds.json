@@ -1,0 +1,32 @@
+{
+  "frozen_on": "2026-11-06",
+  "note": "Frozen before any QNX or Linux measurement. Changing a value after the first real run invalidates earlier results. src/thresholds.h must carry the same numbers (tools/check_results.py enforces it).",
+  "first_frame_deadline_ms": 2000,
+  "deadline_source": "FMVSS No. 111 (49 CFR 571.111) S5.5.3 / S6.2.3: rearview image displayed within 2.0 seconds of the start of a backing event",
+  "max_deadline_violations": 0,
+  "min_event_pass_rate": 0.999,
+  "camera_fps": 30,
+  "display_hz": 60,
+  "hold_ms": 1000,
+  "cool_ms": 200,
+  "final_runs_per_scenario": 10000,
+  "drop_budget_frames": {
+    "F0_baseline": 0,
+    "F1_ivi_crash": 0,
+    "F2_mem_exhaust": 0,
+    "F3a_cpu_storm": 0,
+    "F3b_cpu_storm_hiprio": 0,
+    "F4_display_restart": 15,
+    "F5_queue_flood": 0,
+    "F6_combined": 15
+  },
+  "main_scenarios": [
+    "F1_ivi_crash",
+    "F2_mem_exhaust",
+    "F3a_cpu_storm",
+    "F3b_cpu_storm_hiprio",
+    "F4_display_restart",
+    "F5_queue_flood"
+  ],
+  "linux_stop_loss_pass_rate": 0.95
+}
