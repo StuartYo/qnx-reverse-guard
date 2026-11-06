@@ -4,16 +4,18 @@
  *   drops       camera frames produced during the event but never shown
  * All numbers go to one results.json (see tools/check_results.py). */
 #include "rg.h"
+#include "eval.h"
+#include "plat.h"
 #include "stats.h"
 #include "thresholds.h"
 
 #include <errno.h>
 #include <fcntl.h>
-#include <mqueue.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/utsname.h>
 #include <sys/wait.h>
@@ -51,6 +53,8 @@ struct result {
     double *lat_ms;
     int *drops;
     double *max_gap_ms;
+    struct rg_event_res *ev;
+    struct rg_summary sum;
     int timeouts, violations, pass_events;
     double pass_rate;
     uint32_t restarts[RG_NROLES];
@@ -59,12 +63,13 @@ struct result {
 };
 
 static struct rg_shm *S;
-static unsigned g_seed = 1;
+static struct rg_rng g_rng = {1};
+static unsigned g_seed0 = 1;
+static struct rg_eval_cfg g_cfg;
 
 static int rnd(int lo, int hi)               /* inclusive, reproducible */
 {
-    g_seed = g_seed * 1103515245u + 12345u;
-    return lo + (int)((g_seed >> 16) % (unsigned)(hi - lo + 1));
+    return rg_rng_range(&g_rng, lo, hi);
 }
 
 static int wait_roles_up(int64_t timeout_ns)
@@ -97,9 +102,7 @@ static void run_event(const struct scenario *sc, struct result *res, int i)
     const int64_t ms = 1000000LL;
     int64_t t_rev, t_kill = 0, deadline, first = 0;
     uint32_t e;
-    uint64_t cam_end, first_seq;
-    uint32_t distinct;
-    int64_t expected;
+    struct rg_event_obs obs;
     int killed = 0;
     uint32_t ivi_bits = sc->mask & ~(uint32_t)RG_F_DISPKILL;
 
@@ -151,47 +154,42 @@ static void run_event(const struct scenario *sc, struct result *res, int i)
     }
     rg_sleep_until(t_rev + (int64_t)RG_HOLD_MS * ms);
 
-    cam_end = LD(&S->cam_seq);
+    memset(&obs, 0, sizeof(obs));
+    obs.cam_end_seq = LD(&S->cam_seq);
     ST(&S->reverse, 0);
     ST(&S->fault_mask, 0);
     rg_sleep_ns(3 * 1000000000LL / RG_DISPLAY_HZ);   /* let disp settle */
 
+    /* Raw observation -> numbers: all arithmetic is in src/eval.c, which
+     * is unit-tested against tests/vectors.json. */
+    obs.t_rev_ns = t_rev;
+    obs.first_ts_ns = first;
     if (first) {
-        res->lat_ms[i] = (double)(first - t_rev) / 1e6;
-        first_seq = S->st_first_seq;
-        distinct = LD(&S->st_distinct);
-        expected = (int64_t)(cam_end - first_seq + 1) - RG_INFLIGHT_ALLOW;
-        res->drops[i] = expected > (int64_t)distinct ? (int)(expected - distinct) : 0;
-        res->max_gap_ms[i] = (double)S->st_max_gap_ns / 1e6;
-    } else {
-        res->lat_ms[i] = (double)RG_FIRST_FRAME_TIMEOUT_MS;
-        res->drops[i] = RG_CAMERA_FPS * RG_HOLD_MS / 1000;   /* no frame at all */
-        res->max_gap_ms[i] = (double)RG_HOLD_MS;
-        res->timeouts++;
+        obs.first_seq = S->st_first_seq;
+        obs.last_seq = S->st_prev_seq;
+        obs.distinct = LD(&S->st_distinct);
+        obs.max_gap_ns = S->st_max_gap_ns;
     }
+    rg_eval_event(&g_cfg, &obs, &res->ev[i]);
+    res->lat_ms[i] = res->ev[i].lat_ms;
+    res->drops[i] = res->ev[i].drops;
+    res->max_gap_ms[i] = res->ev[i].max_gap_ms;
 }
 
 static void finish(struct result *r)
 {
-    int i;
-    r->violations = 0;
-    r->pass_events = 0;
-    for (i = 0; i < r->runs; i++) {
-        int late = r->lat_ms[i] > (double)RG_FIRST_FRAME_DEADLINE_MS;
-        if (late)
-            r->violations++;
-        if (!late && r->drops[i] <= r->sc->drop_budget)
-            r->pass_events++;
-    }
-    r->pass_rate = r->runs ? (double)r->pass_events / (double)r->runs : 0.0;
+    rg_summarize(&g_cfg, r->ev, r->runs, r->sc->drop_budget, &r->sum);
+    r->violations = r->sum.violations;
+    r->timeouts = r->sum.timeouts;
+    r->pass_events = r->sum.pass_events;
+    r->pass_rate = r->sum.pass_rate;
 }
 
 static const char *verdict(const struct result *r)
 {
     if (r->skipped)
         return "SKIPPED";
-    return (r->violations <= RG_MAX_DEADLINE_VIOLATIONS &&
-            r->pass_rate >= RG_MIN_EVENT_PASS_RATE) ? "PASS" : "FAIL";
+    return r->sum.pass ? "PASS" : "FAIL";
 }
 
 static void json_str(FILE *f, const char *s)
@@ -234,7 +232,8 @@ static int write_json(const char *path, struct result *res, int nres, int rt_ok,
 
     fprintf(f, "{\n  \"schema\": 1,\n");
     fprintf(f, "  \"data_notice\": \"SIMULATED DATA: camera frames are synthetic (camsim), not from a real camera. Timings are relative measurements on the platform below.\",\n");
-    fprintf(f, "  \"platform\": {\"build\": \"%s\", \"label\": ", build);
+    fprintf(f, "  \"platform\": {\"build\": \"%s\", \"plat\": \"%s\", \"seed\": %u, \"label\": ",
+            build, rg_plat_name(), g_seed0);
     json_str(f, label);
     fprintf(f, ", \"sysname\": ");
     json_str(f, u.sysname);
@@ -316,8 +315,7 @@ int rg_bench(int argc, char **argv)
     int runs = 20, i, nres = 0, rt_ok;
     uint32_t mem_cap = 1024, storm = 0;
     struct result res[NSCN];
-    struct mq_attr ma;
-    mqd_t mq;
+    int hmi_ok;
     pid_t sup;
     size_t k;
 
@@ -328,7 +326,7 @@ int rg_bench(int argc, char **argv)
         else if (!strcmp(a, "--out") && v) { out = v; i++; }
         else if (!strcmp(a, "--mem-cap-mb") && v) { mem_cap = (uint32_t)strtoul(v, NULL, 10); i++; }
         else if (!strcmp(a, "--storm-threads") && v) { storm = (uint32_t)strtoul(v, NULL, 10); i++; }
-        else if (!strcmp(a, "--seed") && v) { g_seed = (unsigned)strtoul(v, NULL, 10); i++; }
+        else if (!strcmp(a, "--seed") && v) { g_seed0 = (unsigned)strtoul(v, NULL, 10); i++; }
         else if (!strcmp(a, "--label") && v) { label = v; i++; }
         else { usage(); return 2; }
     }
@@ -337,19 +335,20 @@ int rg_bench(int argc, char **argv)
         return 2;
     }
 
+    rg_eval_default_cfg(&g_cfg);
+    g_cfg.timeout_ms = RG_FIRST_FRAME_TIMEOUT_MS;
+    g_cfg.inflight_allow = RG_INFLIGHT_ALLOW;
+    rg_rng_seed(&g_rng, g_seed0);
+
     S = rg_shm_open(1);
     if (!S)
         return 1;
     S->mem_cap_mb = mem_cap;
     S->storm_threads = storm;
 
-    mq_unlink(RG_MQ_NAME);
-    memset(&ma, 0, sizeof(ma));
-    ma.mq_maxmsg = RG_MQ_MAXMSG;
-    ma.mq_msgsize = RG_MQ_MSGSIZE;
-    mq = mq_open(RG_MQ_NAME, O_RDWR | O_CREAT | O_EXCL, 0600, &ma);
-    if (mq == (mqd_t)-1)
-        rg_log("bench", "mq_open: %s (F5 will be skipped)", strerror(errno));
+    hmi_ok = rg_plat_hmi_create() == 0;
+    if (!hmi_ok)
+        rg_log("bench", "HMI channel unavailable (F5 will be skipped)");
 
     sup = fork();
     if (sup == 0) {
@@ -383,16 +382,17 @@ int rg_bench(int argc, char **argv)
         r = &res[nres++];
         memset(r, 0, sizeof(*r));
         r->sc = sc;
-        if ((sc->mask & RG_F_MQFLOOD) && mq == (mqd_t)-1) {
+        if ((sc->mask & RG_F_MQFLOOD) && !hmi_ok) {
             r->skipped = 1;
-            r->skip_reason = "POSIX message queue unavailable on this platform";
+            r->skip_reason = "HMI channel (POSIX message queue) unavailable on this platform";
             continue;
         }
         r->runs = runs;
         r->lat_ms = calloc((size_t)runs, sizeof(double));
         r->drops = calloc((size_t)runs, sizeof(int));
         r->max_gap_ms = calloc((size_t)runs, sizeof(double));
-        if (!r->lat_ms || !r->drops || !r->max_gap_ms) {
+        r->ev = calloc((size_t)runs, sizeof(*r->ev));
+        if (!r->lat_ms || !r->drops || !r->max_gap_ms || !r->ev) {
             rg_log("bench", "out of memory");
             return 1;
         }
@@ -421,10 +421,7 @@ int rg_bench(int argc, char **argv)
 
     ST(&S->stop, 1);
     waitpid(sup, NULL, 0);
-    if (mq != (mqd_t)-1) {
-        mq_close(mq);
-        mq_unlink(RG_MQ_NAME);
-    }
+    rg_plat_hmi_destroy();
     shm_unlink(RG_SHM_NAME);
     return nres ? 0 : 2;
 }

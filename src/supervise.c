@@ -4,6 +4,7 @@
  * (Restart=always, WatchdogSec=). This fallback keeps the skeleton runnable
  * everywhere and gives both platforms the same restart policy for A/B runs. */
 #include "rg.h"
+#include "plat.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -22,6 +23,7 @@ static pid_t spawn_role(int role)
         argv[1] = (char *)ROLE_ARG[role];
         argv[2] = NULL;
         rg_set_normal();                    /* RT roles raise their own */
+        rg_plat_role_setup(role);           /* Linux cgroup/oom, QNX APS */
         execv(argv[0], argv);
         _exit(127);
     }

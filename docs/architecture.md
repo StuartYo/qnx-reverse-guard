@@ -47,9 +47,15 @@ faults are allowed to eat; a display-driver restart has to fit inside it.
 
 ## 3. Which QNX mechanisms carry the guarantee
 
-The portable skeleton (this commit) uses plain POSIX so that QNX and Linux run
-identical code. The QNX build then swaps in native mechanisms one at a time,
-and each swap is measured against the portable version.
+The portable code uses plain POSIX so that QNX and Linux run identical code.
+All OS-specific calls sit behind one interface, `src/plat.h`:
+`src/plat_posix.c` (polling + POSIX message queue) and `src/plat_qnx.c`
+(frame-ready pulses + `MsgSend`/`MsgReceive` HMI thread). On QNX both are
+built (`PLAT=posix` and `PLAT=qnx`) and measured against each other, so each
+swapped mechanism shows its own effect. All measurement arithmetic is in
+`src/eval.c` (no OS calls), mirrored in Python and pinned by shared test
+vectors. Status 2026-11-07: `plat_qnx.c` is written but not compiled; points
+to check on the target are marked `QNX-VERIFY`.
 
 | Concern | Portable skeleton (both OSes) | QNX 8.0 native | Linux baseline equivalent |
 |---|---|---|---|

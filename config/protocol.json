@@ -1,0 +1,36 @@
+{
+  "frozen_on": "2026-11-07",
+  "note": "Measurement protocol, frozen before any QNX or Linux measurement. Same rules as config/thresholds.json: changing a value after the first real run discards earlier runs and is logged in docs/faults.md. tools/compare.py refuses to compare results whose platform block does not match this file.",
+  "host": "one Windows 11 laptop (i7-13620H, 32 GB), WSL2 Ubuntu 24.04 runs QEMU, on mains power, no other heavy work during a run",
+  "guest": {
+    "emulator": "qemu-system-x86_64 from Ubuntu 24.04 apt",
+    "smp": 4,
+    "memory_mb": 4096,
+    "kvm": "use /dev/kvm when present; record it; both guests must use the same setting"
+  },
+  "platforms": {
+    "linux-rt": "Debian 13 genericcloud image + linux-image-rt-amd64 (PREEMPT_RT), cgroup v2, roles run as root with SCHED_FIFO, ivi in its own cgroup (memory.max 1024M, memory.swap.max 0, cpu.max 100000 100000), protected roles oom_score_adj -1000, default sched_rt_runtime_us",
+    "qnx-portable": "QNX SDP 8.0 QEMU quick start target image, binary built with make TARGET=qnx PLAT=posix",
+    "qnx-native": "same image, binary built with make TARGET=qnx PLAT=qnx"
+  },
+  "bench_options": {
+    "mem_cap_mb": 0,
+    "storm_threads": 0,
+    "storm_threads_note": "0 = 2 x online CPUs = 8 in a 4-vCPU guest"
+  },
+  "runs": {
+    "smoke": 5,
+    "dev": 200,
+    "final": 10000
+  },
+  "seeds": {
+    "dev": "any seed 1..999, printed in results.json",
+    "final_holdout": 20261215,
+    "final_holdout_note": "used once per platform, after the code freeze; never used during development"
+  },
+  "labels": {
+    "linux-rt": "linux-rt-qemu",
+    "qnx-portable": "qnx-portable-qemu",
+    "qnx-native": "qnx-native-qemu"
+  }
+}

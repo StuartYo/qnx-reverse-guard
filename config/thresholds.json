@@ -18,7 +18,9 @@
     "F3b_cpu_storm_hiprio": 0,
     "F4_display_restart": 15,
     "F5_queue_flood": 0,
-    "F6_combined": 15
+    "F6_combined": 15,
+    "F7_priority_inversion": 0,
+    "F4K_kernel_display_fault_linux": 15
   },
   "main_scenarios": [
     "F1_ivi_crash",
@@ -28,5 +30,6 @@
     "F4_display_restart",
     "F5_queue_flood"
   ],
-  "linux_stop_loss_pass_rate": 0.95
+  "linux_stop_loss_pass_rate": 0.95,
+  "frozen_additions_2026_11_07": "F7 and F4K budgets frozen before the first Linux run; scenarios not implemented yet (see docs/faults.md)"
 }

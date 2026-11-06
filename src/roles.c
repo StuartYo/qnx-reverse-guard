@@ -1,9 +1,8 @@
 /* camsim, rvc, disp: the protected rear-view path. */
 #include "rg.h"
+#include "plat.h"
 
 #include <errno.h>
-#include <fcntl.h>
-#include <mqueue.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -59,6 +58,7 @@ int rg_camsim(void)
         f->sum = rg_sum(f->px, sizeof(f->px));
         ST(&f->seq, seq);
         ST(&s->cam_seq, seq);
+        rg_plat_frame_notify(s, seq);       /* QNX-native: pulse to rvc */
         ST(&s->hb_ns[RG_ROLE_CAM], rg_now_ns());
         next += period;
         rg_sleep_until(next);
@@ -97,8 +97,6 @@ static void overlay_guidelines(void)
 int rg_rvc(void)
 {
     struct rg_shm *s = rg_shm_open(0);
-    mqd_t mq;
-    char msg[RG_MQ_MSGSIZE];
     uint64_t last_seq = 0;
     uint32_t last_epoch = 0;
     int64_t next;
@@ -107,20 +105,14 @@ int rg_rvc(void)
     if (rg_set_rt(RG_PRIO_RVC) != 0)
         rg_log("rvc", "SCHED_FIFO not permitted; running best effort");
     rg_lock_memory();
-    mq = mq_open(RG_MQ_NAME, O_RDONLY | O_NONBLOCK);
-    if (mq == (mqd_t)-1)
-        rg_log("rvc", "mq_open: %s (HMI queue disabled)", strerror(errno));
+    rg_plat_frame_server_init(s);
+    rg_plat_hmi_server_open(s);
 
     next = rg_now_ns();
     while (!LD(&s->stop)) {
-        int i;
-        /* Bounded HMI work per tick: a flooding client cannot starve frames. */
-        if (mq != (mqd_t)-1)
-            for (i = 0; i < RG_HMI_DRAIN_PER_TICK; i++) {
-                if (mq_receive(mq, msg, sizeof(msg), NULL) < 0)
-                    break;
-                INC(&s->hmi_drained);
-            }
+        /* Bounded HMI work per tick: a flooding client cannot starve frames.
+         * (QNX-native: served by a separate thread, this is a no-op.) */
+        rg_plat_hmi_drain(s, RG_HMI_DRAIN_PER_TICK);
 
         if (LD(&s->reverse)) {
             uint32_t e = LD(&s->epoch);
@@ -133,13 +125,14 @@ int rg_rvc(void)
             }
         }
         ST(&s->hb_ns[RG_ROLE_RVC], rg_now_ns());
-        next += RG_RVC_POLL_NS;
-        if (next < rg_now_ns())
-            next = rg_now_ns();
-        rg_sleep_until(next);
+        /* Portable: sleep until the next 2 ms tick. QNX-native: wake on the
+         * frame-ready pulse, or at the tick at the latest. */
+        if (!rg_plat_frame_wait(s, next)) {
+            next += RG_RVC_POLL_NS;
+            if (next < rg_now_ns())
+                next = rg_now_ns();
+        }
     }
-    if (mq != (mqd_t)-1)
-        mq_close(mq);
     return 0;
 }
 

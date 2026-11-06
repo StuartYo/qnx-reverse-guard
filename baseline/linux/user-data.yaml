@@ -1,0 +1,31 @@
+#cloud-config
+# cloud-init for the Linux baseline guest (make-guest.sh fills in @PUBKEY@).
+# Installs the Debian PREEMPT_RT kernel and the build tools, then reboots
+# into the RT kernel once. Login only with the guest ssh key, no password.
+users:
+  - name: rg
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "@PUBKEY@"
+package_update: true
+packages:
+  - linux-image-rt-amd64
+  - build-essential
+  - make
+  - python3
+  - rsync
+runcmd:
+  # Boot the RT kernel by default, selected by its GRUB menu title.
+  # LINUX-VERIFY on first boot: run-in-guest.sh refuses to run unless
+  # `uname -a` shows PREEMPT_RT, so a wrong title is caught, not measured.
+  - - sh
+    - -c
+    - |
+      RT=$(ls /boot/vmlinuz-*-rt-amd64 | sed 's|/boot/vmlinuz-||' | tail -1)
+      sed -i "s|^GRUB_DEFAULT=.*|GRUB_DEFAULT=\"Advanced options for Debian GNU/Linux>Debian GNU/Linux, with Linux $RT\"|" /etc/default/grub
+      update-grub
+power_state:
+  mode: reboot
+  message: "rebooting into the PREEMPT_RT kernel"

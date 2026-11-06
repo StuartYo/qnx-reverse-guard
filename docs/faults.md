@@ -56,12 +56,37 @@ scenario, the comparison has no story and the project falls back to the
 second-ranked topic. `python3 tools/check_results.py --stop-loss linux-results.json`
 prints the decision.
 
-## Planned additions (not frozen yet, added before the first Linux run)
+## Frozen additions (2026-11-07, before the first Linux run)
 
-* **F4-K, kernel-side display fault (Linux only).** On Linux the real display
-  driver runs in the kernel, so "restart the display driver" means a kernel
-  oops. Inside the Linux QEMU guest a small test module will trigger one with
-  `panic_on_oops=1` (common in automotive builds) and we time how long until
-  the first frame is back. On QNX the same fault is F4.
-* **F7, priority inversion.** `ivi` holds a lock the compositor needs while a
-  medium-priority storm runs; tests priority inheritance on both systems.
+Budgets are frozen in `config/thresholds.json`; the scenarios themselves are
+not implemented yet. Until they are, results files simply do not contain them.
+
+| ID | Fault | How it will be injected | Drop budget | Platforms |
+|---|---|---|---|---|
+| F7 | priority inversion | `ivi` holds a mutex the compositor needs (shared, `PTHREAD_PROCESS_SHARED`) while a medium-priority storm runs; run once with `PTHREAD_PRIO_INHERIT` and once without | 0 | both |
+| F4K | kernel-side display fault | Linux only: on Linux the real display driver (DRM/KMS) is in the kernel, so a display-driver crash is a kernel oops. A test module triggers one with `panic_on_oops=1` (common in automotive builds); we time until the first frame is back after the guest reboots. On QNX the matching fault is F4 | 15 | Linux |
+
+## Change log
+
+* **2026-11-07, drop formula (before any measurement).** The day-1 formula
+  was `drops = (cam_end - first + 1) - 1 - distinct`. It subtracts the
+  one-frame "in flight" allowance even when the newest frame was already on
+  screen, so one real drop could be hidden. Found by the timing model
+  (`tests/test_sim.py`, a 100 ms compositor stall reported 1 drop where 2 or
+  3 frames were lost). New formula, in `src/eval.c` and its mirror
+  `tools/rg_eval.py`:
+  `drops = max(0, (last_shown - first + 1) - distinct) + max(0, (cam_end - last_shown) - 1)`.
+  No threshold changed. Test vector "one mid-hold drop, last frame shown"
+  pins the case.
+* **2026-11-07, protocol frozen** in `config/protocol.json` (guest size,
+  seeds, holdout seed, bench options).
+
+## Known cost of the frozen run size
+
+10,000 events per scenario at about 1.6 s each is about 4.4 hours per
+scenario, about 35 hours per platform for F0 to F6, and three platforms
+(Linux RT, QNX portable, QNX native). This is machine time, not work time,
+but the laptop has to stay on. Decision point: after the first 200-event dev
+runs, if the schedule does not fit, lower `final_runs_per_scenario` once, for
+all platforms, before any final run, and log it here. Lowering it after a
+final run is not allowed.

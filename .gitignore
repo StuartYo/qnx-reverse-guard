@@ -17,3 +17,8 @@ output/
 .env.*
 *.key
 *.pem
+
+# python
+__pycache__/
+*.pyc
+results/*.tmp

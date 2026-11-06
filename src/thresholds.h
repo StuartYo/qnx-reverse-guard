@@ -22,5 +22,8 @@
 #define RG_DROP_BUDGET_F4_display_restart   15
 #define RG_DROP_BUDGET_F5_queue_flood       0
 #define RG_DROP_BUDGET_F6_combined          15
+/* Frozen 2026-11-07, scenarios not implemented yet (docs/faults.md). */
+#define RG_DROP_BUDGET_F7_priority_inversion 0
+#define RG_DROP_BUDGET_F4K_kernel_display_fault_linux 15
 
 #endif

@@ -1,17 +1,22 @@
 # Same sources build on Linux (gcc), QNX SDP 8.0 (qcc) and MSYS2/Cygwin (gcc).
-#   Linux:  make
-#   QNX:    source ~/qnx800/qnxsdp-env.sh && make TARGET=qnx
-#   MSYS2:  make            (compile + smoke only; not a real-time baseline)
+#   Linux:            make
+#   QNX, portable:    source ~/qnx800/qnxsdp-env.sh && make TARGET=qnx
+#   QNX, native IPC:  source ~/qnx800/qnxsdp-env.sh && make TARGET=qnx PLAT=qnx
+#   MSYS2:            make            (compile + smoke only; not a real-time baseline)
+# The portable and native QNX binaries are measured against each other, so
+# each QNX mechanism's effect is visible on its own (docs/architecture.md).
 TARGET ?= host
+PLAT ?= posix
+PYTHON ?= python3
 CFLAGS ?= -O2 -g
 CFLAGS += -std=c99 -Wall -Wextra -Werror=implicit-function-declaration
 
 ifeq ($(TARGET),qnx)
   CC := qcc -Vgcc_ntox86_64
-  LDLIBS :=
+  LDLIBS := -lm
   # If mq_open fails on the target, the image runs the 'mqueue' server;
-  # add -lmq here when using the 'mq' server instead.
-  BIN := build/qnx/rguard
+  # add -lmq here when using the 'mq' server instead.  (QNX-VERIFY)
+  BIN := build/qnx-$(PLAT)/rguard
 else
   CC ?= cc
   UNAME := $(shell uname -s)
@@ -22,16 +27,15 @@ else
   endif
   BIN := build/host/rguard
 endif
-ifeq ($(TARGET),qnx)
-  LDLIBS += -lm
-endif
 
-SRC := src/main.c src/common.c src/roles.c src/ivi.c src/supervise.c src/bench.c src/stats.c
+SRC := src/main.c src/common.c src/roles.c src/ivi.c src/supervise.c src/bench.c \
+       src/stats.c src/eval.c src/plat_$(PLAT).c
+HDR := src/rg.h src/stats.h src/thresholds.h src/eval.h src/plat.h
 DIR := $(dir $(BIN))
 
 all: $(BIN)
 
-$(BIN): $(SRC) src/rg.h src/stats.h src/thresholds.h
+$(BIN): $(SRC) $(HDR)
 	mkdir -p $(DIR)
 	$(CC) $(CFLAGS) -o $@ $(SRC) $(LDLIBS)
 
@@ -39,15 +43,29 @@ $(DIR)test_stats: tests/test_stats.c src/stats.c src/stats.h
 	mkdir -p $(DIR)
 	$(CC) $(CFLAGS) -o $@ tests/test_stats.c src/stats.c -lm
 
-test: $(DIR)test_stats
+$(DIR)test_eval: tests/test_eval.c tests/vectors.h src/eval.c src/eval.h src/thresholds.h
+	mkdir -p $(DIR)
+	$(CC) $(CFLAGS) -o $@ tests/test_eval.c src/eval.c -lm
+
+# C unit tests + Python tests (vectors, model controls, checker self-test)
+test: $(DIR)test_stats $(DIR)test_eval
 	$(DIR)test_stats
-	python3 tools/check_results.py --self-test
+	$(DIR)test_eval
+	$(PYTHON) -m unittest discover -s tests
+
+# Python-only part: runs on any machine with Python 3, no compiler needed
+pytest:
+	$(PYTHON) -m unittest discover -s tests -v
+
+# Front-end check without a compiler (needs: pip install libclang)
+syntax:
+	$(PYTHON) tools/syntax_check/check.py --qnx
 
 smoke: $(BIN)
 	$(BIN) bench --scenario all --runs 5 --label smoke --out build/smoke-results.json
-	python3 tools/check_results.py build/smoke-results.json
+	$(PYTHON) tools/check_results.py build/smoke-results.json
 
 clean:
 	rm -rf build
 
-.PHONY: all test smoke clean
+.PHONY: all test pytest syntax smoke clean

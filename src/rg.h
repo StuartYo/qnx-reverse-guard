@@ -11,8 +11,8 @@
  * Portable POSIX C99 + GCC __atomic builtins. Builds with gcc on Linux,
  * qcc on QNX SDP 8.0, and gcc on MSYS2/Cygwin (compile/smoke only).
  */
-#ifndef RG_H
-#define RG_H
+#ifndef RG_RG_H_INCLUDED
+#define RG_RG_H_INCLUDED
 
 #define _POSIX_C_SOURCE 200809L
 #include <stdint.h>

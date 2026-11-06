@@ -7,10 +7,9 @@
  *   RG_F_MQFLOOD  flood the HMI message queue the compositor drains
  */
 #include "rg.h"
+#include "plat.h"
 
 #include <errno.h>
-#include <fcntl.h>
-#include <mqueue.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -94,18 +93,15 @@ static void mem_release(void)
 
 static void *flood_main(void *arg)
 {
-    mqd_t mq = mq_open(RG_MQ_NAME, O_WRONLY | O_NONBLOCK);
     char msg[RG_MQ_MSGSIZE];
     (void)arg;
-    if (mq == (mqd_t)-1) {
-        rg_log("ivi", "mq_open: %s (flood disabled)", strerror(errno));
+    if (rg_plat_hmi_client_open() != 0)
         return NULL;
-    }
     memset(msg, 'H', sizeof(msg));
     while (g_flood_run)
-        if (mq_send(mq, msg, sizeof(msg), 0) == 0)
+        if (rg_plat_hmi_send(msg, sizeof(msg)) == 0)
             INC(&S->hmi_sent);
-    mq_close(mq);
+    rg_plat_hmi_client_close();
     return NULL;
 }
 
