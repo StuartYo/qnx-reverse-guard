@@ -13,6 +13,8 @@ CFLAGS += -std=c99 -Wall -Wextra -Werror=implicit-function-declaration
 
 ifeq ($(TARGET),qnx)
   CC := qcc -Vgcc_ntox86_64
+  # -std=c99 hides POSIX/QNX names (sysconf _SC_*, CLOCK_MONOTONIC, realpath)
+  CFLAGS += -D_QNX_SOURCE
   LDLIBS := -lm
   # If mq_open fails on the target, the image runs the 'mqueue' server;
   # add -lmq here when using the 'mq' server instead.  (QNX-VERIFY)
