@@ -94,7 +94,7 @@ int rg_plat_frame_server_init(struct rg_shm *s)
     /* VERIFIED 2026-12-15: name_attach() with NULL dispatch creates its own
      * channel and camsim reaches it with name_open() + MsgSendPulse(): the
      * bench log line "frame_pulses=N" counts pulses received here
-     * (results/evidence/qnx-native-pidin-F3b.txt, results/*native*.log). */
+     * (results/evidence/qnx-native-pidin-F3b.txt, results/qnx-native-qemu-dev-seed42.log). */
     g_frame_att = name_attach(NULL, RG_FRAME_NAME, 0);
     if (!g_frame_att) {
         rg_log("rvc", "name_attach(%s): %s; falling back to polling", RG_FRAME_NAME,

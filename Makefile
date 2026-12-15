@@ -24,6 +24,8 @@ else
   CC ?= cc
   UNAME := $(shell uname -s)
   ifeq ($(UNAME),Linux)
+    # glibc 2.41 (Debian 13) hides realpath() under -std=c99 without this
+    CFLAGS += -D_DEFAULT_SOURCE
     LDLIBS := -lrt -lpthread -lm
   else
     LDLIBS := -lpthread -lm
