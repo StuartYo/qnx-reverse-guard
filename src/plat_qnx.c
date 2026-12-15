@@ -1,8 +1,9 @@
 /* QNX-native implementation of src/plat.h (make TARGET=qnx PLAT=qnx).
  *
- * STATUS 2026-11-07: written against the QNX SDP 8.0 library reference but
- * NOT YET COMPILED OR RUN: no QNX SDP on the development machine yet. Every
- * point that needs checking on a QNX 8.0 target is marked QNX-VERIFY.
+ * STATUS 2026-12-15: built with qcc (QNX SDP 8.0, -Vgcc_ntox86_64, no
+ * warnings) and run on the QNX 8.0 QEMU quick start image. Each point that
+ * needed a target check is now marked VERIFIED with the evidence file in
+ * results/evidence/, or NOT IMPLEMENTED.
  *
  * What changes compared with plat_posix.c:
  *  1. Frame-ready: camsim sends a pulse (MsgSendPulse) to the compositor's
@@ -13,7 +14,8 @@
  *     infotainment process is served at infotainment priority and cannot
  *     delay the compositor's frame thread (55). A sender also blocks until
  *     its request is replied to, so a flood throttles itself.
- *  3. (planned) Camera as a resource manager at /dev/cam0, see TODO below.
+ *  3. NOT IMPLEMENTED: camera as a resource manager at /dev/cam0 (see the
+ *     note at the end of this file).
  *
  * MsgReceive() returns rcvid_t in 8.0 (not int); pulses arrive with rcvid 0.
  * References (QNX SDP 8.0 library reference, qnx.com/developers/docs/8.0):
@@ -89,8 +91,10 @@ static uint64_t g_frame_retry_at;
 int rg_plat_frame_server_init(struct rg_shm *s)
 {
     (void)s;
-    /* QNX-VERIFY: name_attach() with NULL dispatch creates its own channel;
-     * check that the channel is reachable by camsim (not private). */
+    /* VERIFIED 2026-12-15: name_attach() with NULL dispatch creates its own
+     * channel and camsim reaches it with name_open() + MsgSendPulse(): the
+     * bench log line "frame_pulses=N" counts pulses received here
+     * (results/evidence/qnx-native-pidin-F3b.txt, results/*native*.log). */
     g_frame_att = name_attach(NULL, RG_FRAME_NAME, 0);
     if (!g_frame_att) {
         rg_log("rvc", "name_attach(%s): %s; falling back to polling", RG_FRAME_NAME,
@@ -135,7 +139,8 @@ int rg_plat_frame_wait(struct rg_shm *s, int64_t abs_deadline_ns)
         if (left <= 0)
             return 0;
         ns = (uint64_t)left;
-        /* QNX-VERIFY: relative timeout on the receive-blocked state. */
+        /* VERIFIED 2026-12-15: relative timeout on the receive-blocked
+         * state; expiries are counted in frame_timeouts (bench log). */
         TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, NULL, &ns, NULL);
         rcvid = MsgReceive(g_frame_att->chid, &m, sizeof(m), NULL);
         if (rcvid == -1) {
@@ -175,8 +180,14 @@ static void *hmi_thread(void *arg)
     (void)arg;
     /* Default (time-sharing) priority. While serving a request this thread
      * runs at the sender's priority (QNX priority inheritance on receive).
-     * QNX-VERIFY: confirm with `pidin` during F5 that the thread's priority
-     * follows the sender and stays below the frame thread (55). */
+     * VERIFIED 2026-12-15: pidin during F5 shows this thread (rvc tid 2) at
+     * 10o RUNNING, the flooding ivi thread at 10o, the frame thread at 60f
+     * (results/evidence/qnx-native-pidin-F5.txt); ipc_demo shows the server
+     * thread at 10 for a priority-10 sender and at 40 for a priority-40
+     * sender (results/evidence/qnx-ipc_demo.txt).
+     * Side effect found on the target: the frame thread receives pulses sent
+     * at camsim's priority (60), so it runs at 60, not at its own 55 (see
+     * results/evidence/qnx-native-pidin-F3b.txt and docs/faults.md F3b). */
     for (;;) {
         rcvid_t rcvid = MsgReceive(g_hmi_att->chid, &m, sizeof(m), NULL);
         if (rcvid == -1)
@@ -261,15 +272,12 @@ void rg_plat_hmi_client_close(void)
 void rg_plat_role_setup(int role)
 {
     (void)role;
-    /* TODO(QNX-VERIFY): adaptive partitioning. If the QNX 8.0 image and the
-     * QNX Everywhere licence include APS, put camsim/rvc/disp in a partition
-     * with a guaranteed budget (e.g. 30 %) and ivi in another, then re-run
-     * F3b. First check on the target whether APS exists at all in 8.0
-     * (`use aps` / the image's build file). If it does not, F3b is reported
-     * as "priorities only" on both systems and the write-up says so. */
+    /* NOT IMPLEMENTED: adaptive partitioning. The QNX 8.0 QEMU quick start
+     * image has no `aps` utility (checked 2026-12-15), so F3b runs with
+     * priorities only on every platform. */
 }
 
-/* TODO(QNX, day 4-5): camera resource manager.
+/* NOT IMPLEMENTED (idea, not measured): camera resource manager.
  * camsim registers /dev/cam0 with resmgr_attach(); rvc open()s it and
  * receives frame-ready pulses through ionotify() instead of name_open().
  * This makes the camera look like a real QNX driver (the "Best use of
@@ -277,6 +285,5 @@ void rg_plat_role_setup(int role)
  * after the pulse path above is measured, so the effect of each change is
  * visible on its own.
  *
- * TODO(QNX, day 3): HAM. Replace `rguard supervise` with HAM conditions
- * (death of rvc/disp -> restart) if the image ships `ham`; keep supervise as
- * the fallback and record which one ran in results.json. */
+ * NOT IMPLEMENTED: HAM. The quick start image does not ship `ham`
+ * (checked 2026-12-15); every run uses `rguard supervise` on all platforms. */

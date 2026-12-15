@@ -4,12 +4,12 @@
  *   src/plat_posix.c  -- shared-memory polling + POSIX message queue
  * QNX-native build (make TARGET=qnx PLAT=qnx):
  *   src/plat_qnx.c    -- frame-ready pulses, synchronous message passing with
- *                        priority inheritance, (later) /dev/cam0 resource manager
+ *                        priority inheritance
  *
  * The roles (src/roles.c, src/ivi.c, src/bench.c, src/supervise.c) only call
  * these functions, so one measured difference between two runs maps to one
- * swapped mechanism. Search for "QNX-VERIFY" to find every point that still
- * has to be checked on a QNX 8.0 target.
+ * swapped mechanism. The points that had to be checked on a QNX 8.0 target
+ * are marked VERIFIED (with the evidence file) or NOT IMPLEMENTED.
  */
 #ifndef RG_PLAT_H
 #define RG_PLAT_H
@@ -48,7 +48,7 @@ void rg_plat_hmi_client_close(void);
 /* ---- per-role process setup (supervise, in the child before exec) ------ */
 /* Linux baseline: cgroup v2 placement for ivi and oom_score_adj for the
  * protected roles, both driven by environment variables (see
- * baseline/linux/README.md). QNX: adaptive-partition placement (TODO). */
+ * baseline/README.md). QNX: nothing (no APS in the quick start image). */
 void rg_plat_role_setup(int role);
 
 #endif

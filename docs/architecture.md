@@ -54,23 +54,26 @@ All OS-specific calls sit behind one interface, `src/plat.h`:
 built (`PLAT=posix` and `PLAT=qnx`) and measured against each other, so each
 swapped mechanism shows its own effect. All measurement arithmetic is in
 `src/eval.c` (no OS calls), mirrored in Python and pinned by shared test
-vectors. Status 2026-11-07: `plat_qnx.c` is written but not compiled; points
-to check on the target are marked `QNX-VERIFY`.
+vectors. Status 2026-12-15: both builds compiled with qcc (SDP 8.0) and run on
+the QNX 8.0 QEMU quick start image; the target checks are marked VERIFIED or
+NOT IMPLEMENTED in `src/plat_qnx.c`. Rows below in *italics* are design
+alternatives that are **not implemented** (no APS, HAM or resource manager in
+this build).
 
 | Concern | Portable skeleton (both OSes) | QNX 8.0 native | Linux baseline equivalent |
 |---|---|---|---|
 | Isolation of a crashing component | separate processes | microkernel: drivers, display and camera stacks are user-space processes; a crash cannot take the kernel down | separate processes, but the real display (DRM/KMS) and camera (V4L2) drivers live in the kernel |
-| Camera → compositor transport | shared-memory ring + polling every 2 ms | camera as a **resource manager** (`/dev/cam0`), frame-ready **pulses** (`MsgSendPulse`) instead of polling | V4L2 buffers + `poll()` |
+| Camera → compositor transport | shared-memory ring + polling every 2 ms | frame-ready **pulses** (`MsgSendPulse`) instead of polling (implemented); *camera as a resource manager (`/dev/cam0`): not implemented* | V4L2 buffers + `poll()` |
 | HMI requests into the compositor | POSIX message queue, bounded drain | synchronous **message passing** (`MsgSend`/`MsgReceive`) with **priority inheritance**: a low-priority flooder is served at its own priority | POSIX mqueue / D-Bus, no priority inheritance across the queue |
-| CPU protection | SCHED_FIFO priorities | priorities + **adaptive partitioning (APS)**: the rear-view partition keeps a guaranteed CPU budget even if an infotainment thread is (mis)configured above it | PREEMPT_RT kernel + SCHED_FIFO; `cgroup v2 cpu.max` for the infotainment group (only throttles SCHED_OTHER) |
-| Memory exhaustion | `mlockall` on protected roles, memory cap on `ivi` | per-process limits (`RLIMIT_AS`), protected roles pre-allocate and lock | `cgroup v2 memory.max` on the infotainment group, `oom_score_adj=-1000` on protected roles |
-| Restart after failure | `supervise` (fork/exec, restart on exit) | **HAM** (High Availability Manager) conditions and actions | `systemd` `Restart=always`, `WatchdogSec=` |
-| Post-mortem | core dumps disabled during crash loops | `dumper`, `slogger2`, `tracelogger` for the evidence trail | `systemd-coredump`, journald, ftrace |
+| CPU protection | SCHED_FIFO priorities | priorities; the pulse carries the sender's priority to the compositor (measured, see docs/faults.md); *adaptive partitioning: not in the quick start image, not implemented* | PREEMPT_RT kernel + SCHED_FIFO; `cgroup v2 cpu.max` for the infotainment group (only throttles SCHED_OTHER) |
+| Memory exhaustion | `mlockall` on protected roles, memory cap on `ivi` | same as portable (`mlockall`); *per-process `RLIMIT_AS`: not implemented* | `cgroup v2 memory.max` on the infotainment group, `oom_score_adj=-1000` on protected roles |
+| Restart after failure | `supervise` (fork/exec, restart on exit) | `supervise` (same code); *HAM: not in the quick start image, not implemented* | `systemd` `Restart=always`, `WatchdogSec=` |
+| Post-mortem | core dumps disabled during crash loops | *`dumper`, `slogger2`, `tracelogger` are in the image but not used by this project* | `systemd-coredump`, journald, ftrace |
 
-Open questions to settle on the first QEMU boot (see the contest notes):
-whether the QNX 8.0 QEMU image ships `ham`, `tracelogger`, `dumper`, and
-whether APS is available under the QNX Everywhere licence. Anything missing
-stays on the portable path and the write-up says so.
+Checked on the QNX 8.0 QEMU quick start image (20260902) on 2026-12-15:
+`tracelogger`, `dumper`, `slogger2`, `hogs` and the `mqueue` server are
+present; `ham` and `aps` are not. Everything that needs them stays on the
+portable path.
 
 ## 4. Fair A/B rules (QNX vs Linux)
 

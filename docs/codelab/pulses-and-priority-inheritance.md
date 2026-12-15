@@ -8,9 +8,12 @@ status: draft
 authors: Hua-I Yu
 feedback_link: https://github.com/qnx/codelabs/issues
 
-<!-- DRAFT 2026-11-07. Not run yet. Every command comes from an official page
-     listed in docs/codelab/outline.md. "TO CONFIRM" marks steps whose
-     official source is still missing. Output blocks are placeholders. -->
+<!-- DRAFT. 2026-12-15: ipc_demo.c was built with qcc (SDP 8.0) and run on
+     the QNX 8.0 QEMU quick start image; the output block below is that run
+     (results/evidence/qnx-ipc_demo.txt). The setup steps in "Run the target
+     image in QEMU" and "Copy and run it" were NOT run as written: we booted
+     the image with our own QEMU command and ssh key (tools/qnx_vm.sh,
+     tools/qnx_image/prepare.sh). "TO CONFIRM" marks those steps. -->
 
 # Pulses and Priority Inheritance on QNX 8.0, Measured in QEMU
 
@@ -71,8 +74,8 @@ In short (from the QSTI getting started page):
     ```bash
     mkqnximage --getip
     ```
-6. Log in on the serial console as `root` (default password `root`, as noted
-   in the WSL codelab).
+6. TO CONFIRM: log in on the serial console as `root`. The image's
+   accounts have passwords; take them from the QSTI documentation.
 
 ---
 
@@ -101,11 +104,12 @@ Run it as root on the target:
 ./ipc_demo
 ```
 
-Expected shape of the output (placeholder until the first real run):
+Output of one run on the QNX 8.0 QEMU quick start image (4 vCPU, KVM, on a
+Windows laptop through WSL2, 2026-12-15):
 
 ```
 part 1: pulse wake-up latency (1000 pulses, sender at priority 20)
-  1000 pulses: p50 ... us, p99 ... us, max ... us
+  1000 pulses: p50 12.0 us, p99 46.2 us, max 100.2 us
 part 2: priority inheritance on MsgSend
   request from a priority-10 client, server thread runs at 10
   request from a priority-40 client, server thread runs at 40

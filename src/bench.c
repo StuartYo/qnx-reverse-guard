@@ -316,6 +316,7 @@ int rg_bench(int argc, char **argv)
     uint32_t mem_cap = 1024, storm = 0;
     struct result res[NSCN];
     int hmi_ok;
+    int verbose = getenv("RG_VERBOSE") && !strcmp(getenv("RG_VERBOSE"), "1");
     pid_t sup;
     size_t k;
 
@@ -400,6 +401,11 @@ int rg_bench(int argc, char **argv)
             before[r2] = LD(&S->restarts[r2]);
         for (i = 0; i < runs; i++) {
             run_event(sc, r, i);
+            if (verbose)                        /* RG_VERBOSE=1: one line per event (demo) */
+                fprintf(stderr, "[bench] %s event %3d/%d: first frame %7.1f ms, dropped %d, %s\n",
+                        sc->id, i + 1, runs, r->ev[i].lat_ms, r->ev[i].drops,
+                        r->ev[i].lat_ms > RG_FIRST_FRAME_DEADLINE_MS || r->ev[i].drops > sc->drop_budget
+                            ? "MISS" : "ok");
             rg_sleep_ns((int64_t)RG_COOL_MS * 1000000LL);
             if (wait_roles_up(3000000000LL) != 0)
                 rg_log("bench", "warning: a role is not heartbeating after event %d", i);

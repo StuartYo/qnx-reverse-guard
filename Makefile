@@ -16,8 +16,9 @@ ifeq ($(TARGET),qnx)
   # -std=c99 hides POSIX/QNX names (sysconf _SC_*, CLOCK_MONOTONIC, realpath)
   CFLAGS += -D_QNX_SOURCE
   LDLIBS := -lm
-  # If mq_open fails on the target, the image runs the 'mqueue' server;
-  # add -lmq here when using the 'mq' server instead.  (QNX-VERIFY)
+  # VERIFIED 2026-12-15: the QEMU quick start image runs the 'mqueue'
+  # server (/dev/mqueue); mq_open works without -lmq (F5 portable run:
+  # hmi_sent == hmi_drained in the bench log).
   BIN := build/qnx-$(PLAT)/rguard
 else
   CC ?= cc

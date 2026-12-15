@@ -14,7 +14,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${RG_GUEST_DIR:-$HOME/rguard-guest}"
 SMP=4
-MEM=4096
+MEM=2048   # same as the QNX guest on 2026-12-15 (protocol.json says 4096; see docs/faults.md)
 # Official Debian cloud image (cloud.debian.org). "genericcloud" has no
 # hardware drivers beyond virtio, which is what QEMU provides.
 IMG_URL="https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
