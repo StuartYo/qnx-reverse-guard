@@ -1,0 +1,20 @@
+0.003	note	# F1: ivi calls abort() on every start; the watchdog restarts it. Deadline 2000 ms
+0.618	cmd	qnx# cd /data/rg && RG_VERBOSE=1 ./rguard-native bench --scenario F1_ivi_crash --runs 12 --seed 42 --label demo --out /tmp/demo-F1.json 2>&1
+1.211	out	[camsim 1323039] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+1.222	out	[bench 1314845] SIMULATED camera data. 12 run(s) per scenario, label=demo
+2.603	out	[bench] F1_ivi_crash event   1/12: first frame    15.0 ms, dropped 0, ok
+4.145	out	[bench] F1_ivi_crash event   2/12: first frame     8.0 ms, dropped 0, ok
+5.925	out	[bench] F1_ivi_crash event   3/12: first frame     9.0 ms, dropped 0, ok
+7.378	out	[bench] F1_ivi_crash event   4/12: first frame     8.1 ms, dropped 0, ok
+8.749	out	[bench] F1_ivi_crash event   5/12: first frame     4.0 ms, dropped 0, ok
+10.379	out	[bench] F1_ivi_crash event   6/12: first frame     4.7 ms, dropped 0, ok
+12.070	out	[bench] F1_ivi_crash event   7/12: first frame    14.0 ms, dropped 0, ok
+13.558	out	[bench] F1_ivi_crash event   8/12: first frame    10.1 ms, dropped 0, ok
+14.932	out	[bench] F1_ivi_crash event   9/12: first frame    10.9 ms, dropped 0, ok
+16.668	out	[bench] F1_ivi_crash event  10/12: first frame     9.0 ms, dropped 0, ok
+18.188	out	[bench] F1_ivi_crash event  11/12: first frame     7.0 ms, dropped 0, ok
+19.927	out	[bench] F1_ivi_crash event  12/12: first frame     5.0 ms, dropped 0, ok
+20.131	out	[bench 1314845] F1_ivi_crash           p99=15.0 ms max=15.0 ms violations=0 pass_rate=1.0000 PASS
+20.135	out	[bench 1314845] plat=qnx-native frame_pulses=572 frame_timeouts=9426 hmi_sent=0 hmi_drained=0
+20.962	cmd	qnx# grep -o '"restarts": {[^}]*}' /tmp/demo-F1.json
+21.552	out	"restarts": {"camsim": 0, "rvc": 0, "disp": 0, "ivi": 5057}

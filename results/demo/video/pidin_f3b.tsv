@@ -1,0 +1,18 @@
+0.005	note	# pidin during F3b, sampled at priority 62
+0.625	cmd	qnx# sh /data/rg/sample.sh rguard-native F3b_cpu_storm_hiprio 6 | tail -16
+11.003	out	--- pidin sample 3 during F3b_cpu_storm_hiprio (rguard-native), sampler at priority 62
+11.032	out	     pid tid name               prio STATE          Blocked                     
+11.048	out	43253792   1 rguard-native       63f NANOSLEEP                                  
+11.066	out	43270175   1 rguard-native       62f REPLY          1                           
+11.086	out	43278370   1 rguard-native       60f NANOSLEEP                                  
+11.109	out	43278372   1 rguard-native       60f RECEIVE        1                           
+11.120	out	43278372   2 rguard-native       10o RECEIVE        2                           
+11.132	out	43278374   1 rguard-native       58f NANOSLEEP                                  
+11.155	out	43278376   1 rguard-native       10o READY                                      
+11.173	out	43278376   2 rguard-native       57f READY                                      
+11.184	out	43278376   3 rguard-native       57f RUNNING                                    
+11.191	out	43278376   4 rguard-native       57f RUNNING                                    
+11.200	out	43278376   5 rguard-native       57f RUNNING                                    
+11.217	out	43348003   1 pidin               62r REPLY          1                           
+11.227	out	[bench 43253792] F3b_cpu_storm_hiprio   p99=16.5 ms max=16.5 ms violations=0 pass_rate=1.0000 PASS
+11.234	out	[bench 43253792] plat=qnx-native frame_pulses=295 frame_timeouts=4815 hmi_sent=0 hmi_drained=0

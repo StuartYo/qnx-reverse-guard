@@ -1,0 +1,26 @@
+0.004	note	# F4: the display driver is killed around the moment of reverse. Drop budget 15 frames
+0.637	cmd	qnx# cd /data/rg && RG_VERBOSE=1 ./rguard-native bench --scenario F4_display_restart --runs 20 --seed 42 --label demo --out /tmp/demo-F4.json 2>&1
+1.233	out	[camsim 42860575] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+1.275	out	[bench 42852381] SIMULATED camera data. 20 run(s) per scenario, label=demo
+3.901	out	[bench] F4_display_restart event   1/20: first frame    14.1 ms, dropped 0, ok
+5.183	out	[bench] F4_display_restart event   2/20: first frame     9.1 ms, dropped 0, ok
+6.472	out	[bench] F4_display_restart event   3/20: first frame     6.0 ms, dropped 0, ok
+7.721	out	[bench] F4_display_restart event   4/20: first frame     6.5 ms, dropped 0, ok
+8.981	out	[bench] F4_display_restart event   5/20: first frame    14.0 ms, dropped 0, ok
+10.230	out	[bench] F4_display_restart event   6/20: first frame    10.0 ms, dropped 0, ok
+11.478	out	[bench] F4_display_restart event   7/20: first frame     9.6 ms, dropped 0, ok
+12.718	out	[bench] F4_display_restart event   8/20: first frame     5.9 ms, dropped 0, ok
+13.970	out	[bench] F4_display_restart event   9/20: first frame     2.7 ms, dropped 0, ok
+15.215	out	[bench] F4_display_restart event  10/20: first frame    16.5 ms, dropped 0, ok
+16.460	out	[bench] F4_display_restart event  11/20: first frame     8.2 ms, dropped 0, ok
+17.715	out	[bench] F4_display_restart event  12/20: first frame     8.0 ms, dropped 0, ok
+18.950	out	[bench] F4_display_restart event  13/20: first frame     7.0 ms, dropped 0, ok
+20.175	out	[bench] F4_display_restart event  14/20: first frame    15.0 ms, dropped 0, ok
+21.400	out	[bench] F4_display_restart event  15/20: first frame    13.0 ms, dropped 0, ok
+22.627	out	[bench] F4_display_restart event  16/20: first frame     9.5 ms, dropped 0, ok
+23.881	out	[bench] F4_display_restart event  17/20: first frame    16.8 ms, dropped 0, ok
+25.132	out	[bench] F4_display_restart event  18/20: first frame     7.6 ms, dropped 0, ok
+26.398	out	[bench] F4_display_restart event  19/20: first frame     4.8 ms, dropped 0, ok
+27.645	out	[bench] F4_display_restart event  20/20: first frame    12.2 ms, dropped 0, ok
+27.848	out	[bench 42852381] F4_display_restart     p99=16.8 ms max=16.8 ms violations=0 pass_rate=1.0000 PASS
+27.862	out	[bench 42852381] plat=qnx-native frame_pulses=755 frame_timeouts=12309 hmi_sent=0 hmi_drained=0

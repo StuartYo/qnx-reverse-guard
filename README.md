@@ -124,7 +124,7 @@ Platforms present: linux-rt-qemu-dev-seed42.json, qnx-portable-qemu-dev-seed42.j
 - Guest memory was 2048 MB on every platform, not the 4096 MB in `config/protocol.json`, because the laptop could not spare more on the day (logged in `docs/faults.md`).
 - The camera is simulated; the display is a 60 Hz scan-out simulator, not a graphics driver.
 - FMVSS No. 111 measures from selecting reverse until the image is displayed. We measure the time to the first rear-view frame, and the clock starts only after the system has booted and the simulated camera is already running; cold start and the real camera's start-up are not modelled.
-- The terminal screens in the demo video are a replay: output recorded line by line with timestamps during the QEMU runs, redrawn by a script; they are not screen captures. `tools/demo_1_boot.sh` to `tools/demo_6_table.sh` produce the same screens live.
+- The terminal screens in the demo video are a replay: output recorded line by line with timestamps during the QEMU runs, redrawn by a script; they are not screen captures. The recordings are in `results/demo/video/` (the runs shown in the video); `results/demo/demo_*.txt` are separate, earlier runs of the same scripts, so their numbers differ. `tools/demo_1_boot.sh` to `tools/demo_6_table.sh` produce the same screens live.
 - The QEMU quick start image has no `ham` and no `aps`, so restart is done by `rguard supervise` and CPU protection by priorities only, on every platform. A `/dev/cam0` resource manager is not implemented.
 - The quick start image's accounts have passwords and its sshd refuses root; `tools/qnx_image/prepare.sh` rebuilds only the boot image (IFS) to add the host's ssh key and a key-only root sshd. The system and data partitions are unchanged.
 

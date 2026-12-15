@@ -1,0 +1,15 @@
+0.005	note	# pidin during F5 (HMI message flood from ivi)
+0.637	cmd	qnx# sh /data/rg/sample.sh rguard-native F5_queue_flood 6 | tail -13
+12.672	out	--- pidin sample 3 during F5_queue_flood (rguard-native), sampler at priority 62
+12.685	out	     pid tid name               prio STATE          Blocked                     
+12.710	out	43450400   1 rguard-native       63f NANOSLEEP                                  
+12.715	out	43466783   1 rguard-native       62f REPLY          1                           
+12.725	out	43474978   1 rguard-native       60f NANOSLEEP                                  
+12.732	out	43474980   1 rguard-native       60f RECEIVE        1                           
+12.740	out	43474980   2 rguard-native       10o RECEIVE        2                           
+12.747	out	43474982   1 rguard-native       58f NANOSLEEP                                  
+12.762	out	43474984   1 rguard-native       10o NANOSLEEP                                  
+12.771	out	43474984   2 rguard-native       10o READY                                      
+12.776	out	43544611   1 pidin               62r REPLY          1                           
+12.795	out	[bench 43450400] F5_queue_flood         p99=16.9 ms max=16.9 ms violations=0 pass_rate=1.0000 PASS
+12.802	out	[bench 43450400] plat=qnx-native frame_pulses=290 frame_timeouts=4792 hmi_sent=911919 hmi_drained=911919

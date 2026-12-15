@@ -1,0 +1,9 @@
+0.005	note	# F3b: ivi runs 8 busy threads at FIFO 57, above rvc's 55. Portable build (shared memory polling)
+0.619	cmd	qnx# cd /data/rg && RG_VERBOSE=1 ./rguard-posix bench --scenario F3b_cpu_storm_hiprio --runs 3 --seed 42 --label demo --out /tmp/demo-F3b-posix.json 2>&1
+1.189	out	[camsim 43102239] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+1.204	out	[bench 43094045] SIMULATED camera data. 3 run(s) per scenario, label=demo
+5.612	out	[bench] F3b_cpu_storm_hiprio event   1/3: first frame  4000.0 ms, dropped 30, MISS
+11.853	out	[bench] F3b_cpu_storm_hiprio event   2/3: first frame  4000.0 ms, dropped 30, MISS
+16.609	out	[bench] F3b_cpu_storm_hiprio event   3/3: first frame  4000.0 ms, dropped 30, MISS
+16.810	out	[bench 43094045] F3b_cpu_storm_hiprio   p99=4000.0 ms max=4000.0 ms violations=3 pass_rate=0.0000 FAIL
+16.848	out	[bench 43094045] plat=posix frame_pulses=0 frame_timeouts=0 hmi_sent=0 hmi_drained=0

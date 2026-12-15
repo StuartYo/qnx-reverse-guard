@@ -1,0 +1,11 @@
+0.004	note	# Start the harness (native build, no fault) and list its processes with pidin
+0.613	cmd	qnx# cd /data/rg && (./rguard-native bench --scenario F0_baseline --runs 8 --seed 42 --label demo --out /tmp/demo-roles.json >/tmp/demo-roles.log 2>&1 &) ; sleep 3; sh /data/rg/roles.sh rguard-native
+5.800	out	PID        ROLE        TID   PRIO  STATE
+5.949	out	970782     bench         1    63f  NANOSLEEP
+5.965	out	978975     supervise     1    62f  REPLY
+5.980	out	987168     camsim        1    60f  NANOSLEEP
+5.994	out	987169     rvc           1    60f  RECEIVE
+6.016	out	987169     rvc           2    10o  RECEIVE
+6.028	out	987171     disp          1    58f  NANOSLEEP
+6.045	out	987173     ivi           1    10o  NANOSLEEP
+6.900	note	# bench 63, supervise (watchdog) 62, camsim 60, disp 58, rvc 55, ivi 10

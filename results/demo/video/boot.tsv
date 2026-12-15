@@ -1,0 +1,14 @@
+0.029	note	# Boot the QNX SDP 8.0 quick start image in QEMU: 4 vCPU, 2048 MB, KVM
+0.724	cmd	host$ bash tools/qnx_vm.sh run &
+35.019	out	Startup complete
+35.024	out	---> Mounting file systems
+35.059	out	rg_inject: ssh key installed
+35.073	out	---> calling first_startup_checks.sh
+35.079	out	[?7hProcess count:30
+35.169	out	rg_inject: root sshd on port 2200 rc=0
+134.144	note	# QNX is up. Log in over ssh and ask it what it is
+134.767	cmd	qnx# uname -a
+135.366	out	QNX qnxqemu 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+136.175	cmd	qnx# pidin info | head -2
+136.775	out	CPU:X86_64 Release:8.0.0  FreeMem:1826MB/2047MB BootTime:Dec 15 07:45:49 UTC 2026
+136.782	out	Processes: 31, Threads: 157
