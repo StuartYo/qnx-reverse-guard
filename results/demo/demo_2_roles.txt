@@ -1,0 +1,16 @@
+
+# Start the harness on QNX (native build, no fault) and look at it with pidin
+qnx# cd /data/rg && (./rguard-native bench --scenario F0_baseline --runs 8 --seed 42 --label demo --out /tmp/demo-roles.json >/tmp/demo-roles.log 2>&1 &) ; sleep 3; sh /data/rg/roles.sh rguard-native
+PID        ROLE        TID   PRIO  STATE
+938014     bench         1    63f  NANOSLEEP
+946207     supervise     1    62f  REPLY
+950304     camsim        1    60f  NANOSLEEP
+954401     rvc           1    60f  RECEIVE
+954401     rvc           2    10o  RECEIVE
+954403     disp          1    58f  NANOSLEEP
+954405     ivi           1    10o  NANOSLEEP
+
+# Priorities: bench 63, supervise 62, camsim 60, disp 58, rvc 55 (shown at 60 while it handles a camera pulse), ivi 10 (normal)
+qnx# sleep 8; tail -2 /tmp/demo-roles.log
+[bench 938014] F0_baseline            p99=16.9 ms max=16.9 ms violations=0 pass_rate=1.0000 PASS
+[bench 938014] plat=qnx-native frame_pulses=302 frame_timeouts=4940 hmi_sent=0 hmi_drained=0

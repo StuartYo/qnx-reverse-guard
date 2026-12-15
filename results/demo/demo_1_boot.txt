@@ -1,0 +1,83 @@
+
+# Boot the QNX SDP 8.0 quick start image in QEMU: 4 vCPU, 2048 MB, KVM
+host$ bash tools/qnx_vm.sh run &
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+overriding mask for controller 2, vector_base 0
+Startup complete
+Unable to start "uname" (2)
+slog2_api: cannot connect to slogger2 server...errno=No such file or directory
+qh: context: default:all=prefix/loc/~tid,~slog=notice,slog2=info,stderr=warning,~stdout=notice-notice
+qh: context: qh:slog2=info,stderr=warning
+qh: context: slm:slog2=info,stderr=warning
+qh: slogger2 does not appear to be running.  Registration will be attempted when it is running.
+qh: Waiting for /dev/slog2
+qh: slog2 config: 'high:pages=4,min_sev=warning,low:pages=8,default:pages=1' (defaults)
+slm: [COMMAND] startup 'all'
+slm: Component 'slog2': Mark active
+slm: Set state of component 'slog2' to 'starting'
+slm: Component 'pci-server': Mark active
+slm: Component 'pci-server-patchup': Mark active
+slm: Component 'devb': Mark active
+slm: Component 'root-fs': Mark active
+slm: Component 'random': Mark active
+slm: Component 'fsevmgr': Mark active
+slm: Component 'devc': Mark active
+slm: Component 'pipe': Mark active
+slm: Component 'dumper': Mark active
+slm: Component 'devc-pty': Mark active
+slm: Component 'io-sock': Mark active
+slm: Component 'network-init': Mark active
+slm: Component 'ssh': Mark active
+slm: Component 'qconn': Mark active
+slm: Component 'console': Mark active
+slm: Component 'mqueue': Mark active
+slm: Component 'post_start': Mark active
+slm: Component 'iousb': Mark active
+slm: Component 'set-host': Mark active
+slm: Component 'ca-trust-init': Mark active
+slm: Component 'pam': Mark active
+slm: Component 'apk_start': Mark active
+slm: [START] Component 'slog2'
+slm: Component 'slog2': Spawned process with pid 24581
+slm: Set state of component 'slog2' to 'waiting'
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+rg_inject: ssh key installed
+---> Starting io-hid
+Not updating in init mode when /etc/ca-certificates/extracted already exists.
+    5.87s real     0.02s user     0.00s system
+   15.01s real     0.01s user     0.00s system
+---> calling first_startup_checks.sh
+---> Configuring PAM
+   15.01s real     0.01s user     0.00s system
+To exit QEMU, type <ctrl>a x
+[?7hProcess count:30
+rg_inject: root sshd on port 2200 rc=0
+
+# QNX is up. Log in over ssh (key only) and ask it what it is
+qnx# uname -a
+QNX qnxqemu 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+qnx# pidin info
+CPU:X86_64 Release:8.0.0  FreeMem:1846MB/2047MB BootTime:Dec 15 06:39:08 UTC 2026
+Processes: 28, Threads: 153
+Processor1: 721582 Intel 686 F6M186S2 3058MHz FPU 
+Processor2: 721582 Intel 686 F6M186S2 3058MHz FPU 
+Processor3: 721582 Intel 686 F6M186S2 3058MHz FPU 
+Processor4: 721582 Intel 686 F6M186S2 3058MHz FPU 
+qnx# pidin -F "%a %b %N %p %J" | head -12
+     pid tid name               prio STATE         
+       1   1 procnto-smp-instr    0f RUNNING       
+       1   2 procnto-smp-instr    0f RUNNING       
+       1   3 procnto-smp-instr    0f READY         
+       1   4 procnto-smp-instr    0f READY         
+       1   5 procnto-smp-instr  255i INTR          
+       1   6 procnto-smp-instr  255i INTR          
+       1   7 procnto-smp-instr  255i INTR          
+       1   8 procnto-smp-instr  255i INTR          
+       1   9 procnto-smp-instr  254i INTR          
+       1  10 procnto-smp-instr  254i INTR          
+       1  11 procnto-smp-instr  254i INTR          

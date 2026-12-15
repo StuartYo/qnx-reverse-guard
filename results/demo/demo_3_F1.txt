@@ -1,0 +1,27 @@
+
+# F1: ivi calls abort() every time it starts, the watchdog restarts it. 20 backing events, deadline 2000 ms
+qnx# cd /data/rg && RG_VERBOSE=1 ./rguard-native bench --scenario F1_ivi_crash --runs 20 --seed 42 --label qnx-native-qemu --out /tmp/demo-F1.json 2>&1 | grep -E "event|F1_|plat="
+[bench] F1_ivi_crash event   1/20: first frame    13.9 ms, dropped 0, ok
+[bench] F1_ivi_crash event   2/20: first frame     6.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event   3/20: first frame    10.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event   4/20: first frame     9.6 ms, dropped 0, ok
+[bench] F1_ivi_crash event   5/20: first frame     8.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event   6/20: first frame     9.1 ms, dropped 0, ok
+[bench] F1_ivi_crash event   7/20: first frame     1.3 ms, dropped 0, ok
+[bench] F1_ivi_crash event   8/20: first frame    10.1 ms, dropped 0, ok
+[bench] F1_ivi_crash event   9/20: first frame     4.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event  10/20: first frame     2.2 ms, dropped 0, ok
+[bench] F1_ivi_crash event  11/20: first frame     1.2 ms, dropped 0, ok
+[bench] F1_ivi_crash event  12/20: first frame    15.6 ms, dropped 0, ok
+[bench] F1_ivi_crash event  13/20: first frame    12.8 ms, dropped 0, ok
+[bench] F1_ivi_crash event  14/20: first frame     7.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event  15/20: first frame    10.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event  16/20: first frame    15.1 ms, dropped 0, ok
+[bench] F1_ivi_crash event  17/20: first frame    11.1 ms, dropped 0, ok
+[bench] F1_ivi_crash event  18/20: first frame    11.8 ms, dropped 0, ok
+[bench] F1_ivi_crash event  19/20: first frame    13.0 ms, dropped 0, ok
+[bench] F1_ivi_crash event  20/20: first frame    13.4 ms, dropped 0, ok
+[bench 1351709] F1_ivi_crash           p99=15.6 ms max=15.6 ms violations=0 pass_rate=1.0000 PASS
+[bench 1351709] plat=qnx-native frame_pulses=936 frame_timeouts=15326 hmi_sent=0 hmi_drained=0
+qnx# grep -o "\"restarts\": {[^}]*}" /tmp/demo-F1.json
+"restarts": {"camsim": 0, "rvc": 0, "disp": 0, "ivi": 3763}

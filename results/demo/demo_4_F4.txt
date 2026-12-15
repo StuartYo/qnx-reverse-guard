@@ -1,0 +1,27 @@
+
+# F4: the display driver is killed between 200 ms before and 500 ms after reverse. Drop budget 15 frames
+qnx# cd /data/rg && RG_VERBOSE=1 ./rguard-native bench --scenario F4_display_restart --runs 20 --seed 42 --label qnx-native-qemu --out /tmp/demo-F4.json 2>&1 | grep -E "event|F4_|plat="
+[bench] F4_display_restart event   1/20: first frame    12.6 ms, dropped 0, ok
+[bench] F4_display_restart event   2/20: first frame     5.2 ms, dropped 0, ok
+[bench] F4_display_restart event   3/20: first frame    17.7 ms, dropped 0, ok
+[bench] F4_display_restart event   4/20: first frame     9.0 ms, dropped 0, ok
+[bench] F4_display_restart event   5/20: first frame     2.0 ms, dropped 0, ok
+[bench] F4_display_restart event   6/20: first frame    11.9 ms, dropped 0, ok
+[bench] F4_display_restart event   7/20: first frame    16.1 ms, dropped 0, ok
+[bench] F4_display_restart event   8/20: first frame    12.0 ms, dropped 0, ok
+[bench] F4_display_restart event   9/20: first frame     8.0 ms, dropped 0, ok
+[bench] F4_display_restart event  10/20: first frame    16.9 ms, dropped 0, ok
+[bench] F4_display_restart event  11/20: first frame     7.4 ms, dropped 0, ok
+[bench] F4_display_restart event  12/20: first frame     4.5 ms, dropped 0, ok
+[bench] F4_display_restart event  13/20: first frame     4.9 ms, dropped 0, ok
+[bench] F4_display_restart event  14/20: first frame     3.0 ms, dropped 0, ok
+[bench] F4_display_restart event  15/20: first frame     9.0 ms, dropped 0, ok
+[bench] F4_display_restart event  16/20: first frame    33.2 ms, dropped 2, ok
+[bench] F4_display_restart event  17/20: first frame     2.0 ms, dropped 0, ok
+[bench] F4_display_restart event  18/20: first frame     5.5 ms, dropped 0, ok
+[bench] F4_display_restart event  19/20: first frame     2.9 ms, dropped 0, ok
+[bench] F4_display_restart event  20/20: first frame     2.9 ms, dropped 0, ok
+[bench 32325661] F4_display_restart     p99=33.2 ms max=33.2 ms violations=0 pass_rate=1.0000 PASS
+[bench 32325661] plat=qnx-native frame_pulses=754 frame_timeouts=12208 hmi_sent=0 hmi_drained=0
+qnx# grep -o "\"restarts\": {[^}]*}" /tmp/demo-F4.json
+"restarts": {"camsim": 0, "rvc": 0, "disp": 20, "ivi": 0}
