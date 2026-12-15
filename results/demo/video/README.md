@@ -15,4 +15,4 @@ The video's terminal screens are redrawn from these files by a script; they are 
 | pidin_f3b.tsv | `pidin` during F3b (compositor at 60) |
 | pidin_f5.tsv | `pidin` during F5 |
 
-`results/demo/demo_*.txt` are separate, earlier runs of `tools/demo_1_boot.sh` to `tools/demo_6_table.sh`, so their numbers differ from these. The measured tables come from `results/*.json` only.
+`results/demo/demo_*.txt` are separate runs of `tools/demo_1_boot.sh` to `tools/demo_6_table.sh`, so their numbers differ from these. The measured tables come from `results/*.json` only.

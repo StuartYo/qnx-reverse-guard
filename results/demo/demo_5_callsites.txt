@@ -2,62 +2,62 @@
 # Call site 1: camsim sends a pulse per frame, rvc blocks in MsgReceive (src/plat_qnx.c)
 host$ grep -n -E "MsgSendPulse\(|MsgReceive\(g_frame_att|TimerTimeout\(" src/plat_qnx.c
 23: *   MsgSend(), MsgSendPulse(), TimerTimeout(), ConnectDetach().
-95:     * channel and camsim reaches it with name_open() + MsgSendPulse(): the
-120:     * long in 8.0 (MsgSendPulse() reference). */
-121:    if (MsgSendPulse(g_frame_coid, -1, RG_PULSE_FRAME, (long)seq) == -1) {
-144:        TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, NULL, &ns, NULL);
-145:        rcvid = MsgReceive(g_frame_att->chid, &m, sizeof(m), NULL);
-148:                INC(&s->frame_timeouts);         /* TimerTimeout() fired */
+97:     * channel and camsim reaches it with name_open() + MsgSendPulse(): the
+122:     * long in 8.0 (MsgSendPulse() reference).
+134:    if (MsgSendPulse(g_frame_coid, g_pulse_prio, RG_PULSE_FRAME, (long)seq) == -1) {
+157:        TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, NULL, &ns, NULL);
+158:        rcvid = MsgReceive(g_frame_att->chid, &m, sizeof(m), NULL);
+161:                INC(&s->frame_timeouts);         /* TimerTimeout() fired */
 
 # On QNX: count of pulses received and receive timeouts, from the bench log
 qnx# cd /data/rg && ./rguard-native bench --scenario F0_baseline --runs 5 --seed 42 --label demo --out /tmp/demo-cs.json 2>&1 | grep plat=
-[bench 32636957] plat=qnx-native frame_pulses=189 frame_timeouts=3066 hmi_sent=0 hmi_drained=0
+[bench 888861] plat=qnx-native frame_pulses=174 frame_timeouts=3052 hmi_sent=0 hmi_drained=0
 
 # F3b: 8 storm threads at priority 57, above the compositor's 55. The pulse lifts rvc to the sender's 60
 qnx# sh /data/rg/sample.sh rguard-native F3b_cpu_storm_hiprio 6 | tail -16
 --- pidin sample 3 during F3b_cpu_storm_hiprio (rguard-native), sampler at priority 62
      pid tid name               prio STATE          Blocked                     
-32727072   1 rguard-native       63f NANOSLEEP                                  
-32739362   1 rguard-native       62f REPLY          1                           
-32751651   1 rguard-native       60f NANOSLEEP                                  
-32751652   1 rguard-native       60f RECEIVE        1                           
-32751652   2 rguard-native       10o RECEIVE        2                           
-32751654   1 rguard-native       58f NANOSLEEP                                  
-32751656   1 rguard-native       10o REPLY          1                           
-32751656   2 rguard-native       57f RUNNING                                    
-32751656   3 rguard-native       57f RUNNING                                    
-32751656   4 rguard-native       57f RUNNING                                    
-32751656   5 rguard-native       57f READY                                      
-32821279   1 pidin               62r REPLY          1                           
-[bench 32727072] F3b_cpu_storm_hiprio   p99=12.9 ms max=12.9 ms violations=0 pass_rate=1.0000 PASS
-[bench 32727072] plat=qnx-native frame_pulses=292 frame_timeouts=4599 hmi_sent=0 hmi_drained=0
+  978976   1 rguard-native       63f NANOSLEEP                                  
+  991266   1 rguard-native       62f REPLY          1                           
+ 1003551   1 rguard-native       60f NANOSLEEP                                  
+ 1003556   1 rguard-native       60f RECEIVE        1                           
+ 1003556   2 rguard-native       10o RECEIVE        2                           
+ 1003558   1 rguard-native       58f READY                                      
+ 1003560   1 rguard-native       10o READY                                      
+ 1003560   2 rguard-native       57f RUNNING                                    
+ 1003560   3 rguard-native       57f READY                                      
+ 1003560   4 rguard-native       57f RUNNING                                    
+ 1003560   5 rguard-native       57f RUNNING                                    
+ 1073187   1 pidin               62r REPLY          1                           
+[bench 978976] F3b_cpu_storm_hiprio   p99=8.8 ms max=8.8 ms violations=0 pass_rate=1.0000 PASS
+[bench 978976] plat=qnx-native frame_pulses=291 frame_timeouts=4736 hmi_sent=0 hmi_drained=0
 
 # Call site 2: HMI requests by MsgSend/MsgReceive, served by a thread that runs at the sender's priority
 host$ grep -n -E "MsgReceive\(g_hmi_att|MsgSend\(g_hmi_coid|MsgReply\(rcvid, EOK, NULL, 0\);" src/plat_qnx.c
-75:        MsgReply(rcvid, EOK, NULL, 0);
-192:        rcvid_t rcvid = MsgReceive(g_hmi_att->chid, &m, sizeof(m), NULL);
-198:        MsgReply(rcvid, EOK, NULL, 0);
-254:    if (MsgSend(g_hmi_coid, msg, len, NULL, 0) == -1) {
+76:        MsgReply(rcvid, EOK, NULL, 0);
+205:        rcvid_t rcvid = MsgReceive(g_hmi_att->chid, &m, sizeof(m), NULL);
+211:        MsgReply(rcvid, EOK, NULL, 0);
+267:    if (MsgSend(g_hmi_coid, msg, len, NULL, 0) == -1) {
 qnx# sh /data/rg/sample.sh rguard-native F5_queue_flood 6 | tail -14
-32993315   1 pidin               62r REPLY          1                           
+ 1245219   1 pidin               62r REPLY          1                           
 --- pidin sample 3 during F5_queue_flood (rguard-native), sampler at priority 62
      pid tid name               prio STATE          Blocked                     
-32923680   1 rguard-native       63f NANOSLEEP                                  
-32940063   1 rguard-native       62f REPLY          1                           
-32948258   1 rguard-native       60f NANOSLEEP                                  
-32948260   1 rguard-native       60f RECEIVE        1                           
-32948260   2 rguard-native       10o RUNNING                                    
-32948262   1 rguard-native       58f NANOSLEEP                                  
-32948264   1 rguard-native       10o NANOSLEEP                                  
-32948264   2 rguard-native       10o READY                                      
-33017891   1 pidin               62r REPLY          1                           
-[bench 32923680] F5_queue_flood         p99=12.1 ms max=12.1 ms violations=0 pass_rate=1.0000 PASS
-[bench 32923680] plat=qnx-native frame_pulses=292 frame_timeouts=4703 hmi_sent=614928 hmi_drained=614928
+ 1175584   1 rguard-native       63f NANOSLEEP                                  
+ 1191967   1 rguard-native       62f REPLY          1                           
+ 1200162   1 rguard-native       60f NANOSLEEP                                  
+ 1200164   1 rguard-native       60f RECEIVE        1                           
+ 1200164   2 rguard-native       10o RECEIVE        2                           
+ 1200166   1 rguard-native       58f NANOSLEEP                                  
+ 1200168   1 rguard-native       10o NANOSLEEP                                  
+ 1200168   2 rguard-native       10o RUNNING                                    
+ 1269795   1 pidin               62r REPLY          1                           
+[bench 1175584] F5_queue_flood         p99=16.0 ms max=16.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 1175584] plat=qnx-native frame_pulses=290 frame_timeouts=4811 hmi_sent=929729 hmi_drained=929729
 
 # The same rule in isolation (docs/codelab/code/ipc_demo.c)
 qnx# cd /data/rg && ./ipc_demo
 part 1: pulse wake-up latency (1000 pulses, sender at priority 20)
-  1000 pulses: p50 31.1 us, p99 213.6 us, max 377.7 us
+  1000 pulses: p50 35.0 us, p99 272.9 us, max 701.1 us
 part 2: priority inheritance on MsgSend
   request from a priority-10 client, server thread runs at 10
   request from a priority-40 client, server thread runs at 40

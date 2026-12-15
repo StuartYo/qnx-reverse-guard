@@ -121,7 +121,7 @@ final run is not allowed.
 * **Control runs (2026-12-15, after the main runs).** Reviewers pointed out
   that the native build changes two things at once: the frame-ready pulse
   carries camsim's priority (60) into the compositor, and the compositor
-  blocks in `MsgReceive` instead of polling shared memory every 2 ms. Two
+  blocks in `MsgReceive` instead of polling shared memory every 2 ms. Three
   control runs repeat F3b (200 events, seed 42, same guests) with ONE
   setting changed, through environment variables that are unset in every
   main run: `RG_PULSE_PRIO` (`src/plat_qnx.c`, priority of the pulse) and
@@ -133,5 +133,6 @@ final run is not allowed.
   (`results/evidence/qnx-native-qemu-control-pulse55-pidin-F3b.txt`). So the
   fix in the main run is the priority that travels with the frame, not
   blocking receive by itself.
-  E2, Linux PREEMPT_RT with the compositor at 58: no event late, every first frame within 18.6 ms (main run: 199 with no frame within 4000 ms), but 8 of 200 events dropped frames (up to 89, budget 0), so 192 of 200 passed and F3b still fails the frozen thresholds. Raising the compositor by hand fixes the starvation, measured rather than inferred; the cause of the remaining drops was not investigated.
+  E2, Linux PREEMPT_RT with the compositor at 58: 58 is above the storm threads (57) but below 60, the priority the QNX native compositor actually runs at while it handles a frame (`60f RECEIVE` in `results/evidence/qnx-native-pidin-F3b.txt`). 0 of 200 events late, slowest first frame 18.6 ms (main run: 199 with no frame within 4000 ms); 8 of 200 events dropped frames (up to 89, budget 0); 192 of 200 passed; F3b FAIL.
+  E3 (added after reviewers pointed out that E2's 58 is below the QNX native compositor's effective 60), Linux PREEMPT_RT with the compositor at 60, same guest (4 vCPU, 2048 MB), same script (`sudo bash baseline/linux/run-control.sh 60 200 42`): 0 of 200 events late, slowest first frame 18.2 ms; 6 of 200 events dropped frames (up to 12, budget 0); 194 of 200 passed; F3b FAIL (`results/linux-rt-qemu-control-rvc60-seed42.json`). The cause of the dropped frames in E2 and E3 was not investigated. Both ran with `sched_rt_runtime_us` 950000, the kernel's default RT throttling, not turned off (`results/linux-rt-qemu-control-rvc*-seed42.env.txt`).
   Table: `docs/results.md`, "Control runs". No threshold changed.

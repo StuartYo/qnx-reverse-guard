@@ -1,0 +1,5 @@
+[rvc 868] control run: compositor priority 60
+[camsim 867] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+[bench 864] SIMULATED camera data. 200 run(s) per scenario, label=linux-rt-qemu-control-rvc60
+[bench 864] F3b_cpu_storm_hiprio   p99=18.1 ms max=18.2 ms violations=0 pass_rate=0.9700 FAIL
+[bench 864] plat=posix frame_pulses=0 frame_timeouts=0 hmi_sent=0 hmi_drained=0
