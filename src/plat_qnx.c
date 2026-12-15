@@ -124,7 +124,6 @@ void rg_plat_frame_notify(struct rg_shm *s, uint64_t seq)
 int rg_plat_frame_wait(struct rg_shm *s, int64_t abs_deadline_ns)
 {
     union rg_qmsg m;
-    (void)s;
     if (!g_frame_att) {
         rg_sleep_until(abs_deadline_ns);
         return 0;
@@ -139,12 +138,17 @@ int rg_plat_frame_wait(struct rg_shm *s, int64_t abs_deadline_ns)
         /* QNX-VERIFY: relative timeout on the receive-blocked state. */
         TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, NULL, &ns, NULL);
         rcvid = MsgReceive(g_frame_att->chid, &m, sizeof(m), NULL);
-        if (rcvid == -1)
+        if (rcvid == -1) {
+            if (errno == ETIMEDOUT)
+                INC(&s->frame_timeouts);         /* TimerTimeout() fired */
             return 0;                            /* ETIMEDOUT or EINTR */
+        }
         if (housekeeping(rcvid, &m))
             continue;
-        if (rcvid == 0 && m.pulse.code == RG_PULSE_FRAME)
+        if (rcvid == 0 && m.pulse.code == RG_PULSE_FRAME) {
+            INC(&s->frame_pulses);
             return 1;
+        }
         if (rcvid > 0)
             MsgError(rcvid, ENOSYS);             /* nobody should send here */
     }

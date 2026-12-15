@@ -419,6 +419,10 @@ int rg_bench(int argc, char **argv)
         rg_log("bench", "could not write %s", out);
     }
 
+    rg_log("bench", "plat=%s frame_pulses=%llu frame_timeouts=%llu hmi_sent=%llu hmi_drained=%llu",
+           rg_plat_name(), (unsigned long long)LD(&S->frame_pulses),
+           (unsigned long long)LD(&S->frame_timeouts), (unsigned long long)LD(&S->hmi_sent),
+           (unsigned long long)LD(&S->hmi_drained));
     ST(&S->stop, 1);
     waitpid(sup, NULL, 0);
     rg_plat_hmi_destroy();

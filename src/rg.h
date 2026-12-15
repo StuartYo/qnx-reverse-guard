@@ -98,6 +98,8 @@ struct rg_shm {
 
     /* counters */
     uint64_t hmi_sent, hmi_drained;
+    /* QNX-native evidence counters (plat_qnx.c); stay 0 in the portable build */
+    uint64_t frame_pulses, frame_timeouts;
     uint64_t ivi_mem_mb;
 };
 
