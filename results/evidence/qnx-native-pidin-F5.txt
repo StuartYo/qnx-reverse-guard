@@ -1,0 +1,34 @@
+--- pidin sample 1 during F5_queue_flood (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68775965   1 rguard-native       63f NANOSLEEP                                  
+68784160   1 rguard-native       62f REPLY          1                           
+68792354   1 rguard-native       60f NANOSLEEP                                  
+68792355   1 rguard-native       60f RECEIVE        1                           
+68792355   2 rguard-native       10o RECEIVE        2                           
+68796452   1 rguard-native       58f NANOSLEEP                                  
+68796454   1 rguard-native       10o NANOSLEEP                                  
+68816927   1 pidin               62r REPLY          1                           
+--- pidin sample 2 during F5_queue_flood (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68775965   1 rguard-native       63f NANOSLEEP                                  
+68784160   1 rguard-native       62f REPLY          1                           
+68792354   1 rguard-native       60f NANOSLEEP                                  
+68792355   1 rguard-native       60f RECEIVE        1                           
+68792355   2 rguard-native       10o RUNNING                                    
+68796452   1 rguard-native       58f NANOSLEEP                                  
+68796454   1 rguard-native       10o NANOSLEEP                                  
+68796454   2 rguard-native       10o REPLY                                      
+68841503   1 pidin               62r REPLY          1                           
+--- pidin sample 3 during F5_queue_flood (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68775965   1 rguard-native       63f NANOSLEEP                                  
+68784160   1 rguard-native       62f REPLY          1                           
+68792354   1 rguard-native       60f NANOSLEEP                                  
+68792355   1 rguard-native       60f RECEIVE        1                           
+68792355   2 rguard-native       10o RECEIVE        2                           
+68796452   1 rguard-native       58f NANOSLEEP                                  
+68796454   1 rguard-native       10o NANOSLEEP                                  
+68796454   2 rguard-native       10o REPLY          68792355                    
+68866079   1 pidin               62r REPLY          1                           
+[bench 68775965] F5_queue_flood         p99=18.0 ms max=18.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 68775965] plat=qnx-native frame_pulses=290 frame_timeouts=4808 hmi_sent=916083 hmi_drained=916083

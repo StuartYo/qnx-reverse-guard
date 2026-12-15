@@ -90,3 +90,31 @@ but the laptop has to stay on. Decision point: after the first 200-event dev
 runs, if the schedule does not fit, lower `final_runs_per_scenario` once, for
 all platforms, before any final run, and log it here. Lowering it after a
 final run is not allowed.
+
+## Measurement log (2026-12-15, the first real runs)
+
+* **Guest memory 2048 MB, not 4096 MB.** `config/protocol.json` was not
+  edited. On the measurement day the laptop could not spare 4 GB for the
+  guest while other work ran, so every guest (QNX portable, QNX native,
+  Linux RT) ran with 4 vCPU and 2048 MB. Same for all platforms, so the A/B
+  stays fair; `results/*.env.txt` records it. F2 (memory exhaustion) fills
+  whatever the guest has, so it fills 2 GB instead of 4 GB.
+* **Run size: dev (200 events per scenario, seed 42), not final.** The final
+  holdout (10,000 events, seed 20261215) takes about 35 hours per platform
+  (see "Known cost" above) and did not fit before the contest deadline. The
+  holdout seed has therefore still never been used. The rule above stands:
+  if the final run size is ever lowered, it is lowered once for all
+  platforms before any final run and logged here.
+* **F3b on QNX native: why the compositor survives.** `pidin` during F3b
+  (`results/evidence/qnx-native-pidin-F3b.txt`) shows the compositor's
+  frame thread at priority 60, not its configured 55: on QNX a thread that
+  receives a pulse runs at the pulse's priority, and camsim sends its
+  frame-ready pulses at its own priority (60). The misconfigured storm
+  threads (57) therefore no longer outrank the compositor while it handles
+  a frame. The portable build has no pulse, its compositor stays at 55
+  (`results/evidence/qnx-posix-pidin-F3b.txt`) and starves. This is the
+  QNX mechanism doing what it is documented to do, not a changed setting:
+  no priority value in the code differs between the two builds.
+* **Evidence counters** (`frame_pulses`, `frame_timeouts`) were added to
+  the bench log before the dev runs (commit 984578c). They do not change
+  any threshold or the results.json format.

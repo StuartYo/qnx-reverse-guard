@@ -1,0 +1,37 @@
+--- pidin sample 1 during F3b_cpu_storm_hiprio (rguard-posix), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68591645   1 rguard-posix        63f NANOSLEEP                                  
+68603935   1 rguard-posix        62f REPLY          1                           
+68612128   1 rguard-posix        60f NANOSLEEP                                  
+68612130   1 rguard-posix        55f READY                                      
+68612132   1 rguard-posix        58f NANOSLEEP                                  
+68612134   1 rguard-posix        10o READY                                      
+68612134   2 rguard-posix        57f RUNNING                                    
+68612134   3 rguard-posix        57f READY                                      
+68612134   4 rguard-posix        57f RUNNING                                    
+68612134   5 rguard-posix        57f RUNNING                                    
+68632609   1 pidin               62r REPLY          1                           
+--- pidin sample 2 during F3b_cpu_storm_hiprio (rguard-posix), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68591645   1 rguard-posix        63f NANOSLEEP                                  
+68603935   1 rguard-posix        62f REPLY          1                           
+68612128   1 rguard-posix        60f NANOSLEEP                                  
+68612130   1 rguard-posix        55f READY                                      
+68612132   1 rguard-posix        58f NANOSLEEP                                  
+68612134   1 rguard-posix        10o READY                                      
+68612134   2 rguard-posix        57f RUNNING                                    
+68612134   3 rguard-posix        57f READY                                      
+68612134   4 rguard-posix        57f RUNNING                                    
+68612134   5 rguard-posix        57f RUNNING                                    
+68657185   1 pidin               62r REPLY          1                           
+--- pidin sample 3 during F3b_cpu_storm_hiprio (rguard-posix), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68591645   1 rguard-posix        63f NANOSLEEP                                  
+68603935   1 rguard-posix        62f REPLY          1                           
+68612128   1 rguard-posix        60f NANOSLEEP                                  
+68612130   1 rguard-posix        55f NANOSLEEP                                  
+68612132   1 rguard-posix        58f NANOSLEEP                                  
+68612134   1 rguard-posix        10o NANOSLEEP                                  
+68681761   1 pidin               62r REPLY          1                           
+[bench 68591645] F3b_cpu_storm_hiprio   p99=4000.0 ms max=4000.0 ms violations=3 pass_rate=0.0000 FAIL
+[bench 68591645] plat=posix frame_pulses=0 frame_timeouts=0 hmi_sent=0 hmi_drained=0

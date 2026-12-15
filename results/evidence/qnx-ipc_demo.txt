@@ -1,0 +1,5 @@
+part 1: pulse wake-up latency (1000 pulses, sender at priority 20)
+  1000 pulses: p50 12.0 us, p99 46.2 us, max 100.2 us
+part 2: priority inheritance on MsgSend
+  request from a priority-10 client, server thread runs at 10
+  request from a priority-40 client, server thread runs at 40

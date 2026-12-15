@@ -1,0 +1,40 @@
+--- pidin sample 1 during F3b_cpu_storm_hiprio (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68407325   1 rguard-native       63f NANOSLEEP                                  
+68419615   1 rguard-native       62f REPLY          1                           
+68427808   1 rguard-native       60f NANOSLEEP                                  
+68427810   1 rguard-native       60f RECEIVE        1                           
+68427810   2 rguard-native       10o RECEIVE        2                           
+68427812   1 rguard-native       58f NANOSLEEP                                  
+68427814   1 rguard-native       10o NANOSLEEP                                  
+68448289   1 pidin               62r REPLY          1                           
+--- pidin sample 2 during F3b_cpu_storm_hiprio (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68407325   1 rguard-native       63f NANOSLEEP                                  
+68419615   1 rguard-native       62f REPLY          1                           
+68427808   1 rguard-native       60f NANOSLEEP                                  
+68427810   1 rguard-native       60f RECEIVE        1                           
+68427810   2 rguard-native       10o RECEIVE        2                           
+68427812   1 rguard-native       58f NANOSLEEP                                  
+68427814   1 rguard-native       10o READY                                      
+68427814   2 rguard-native       57f RUNNING                                    
+68427814   3 rguard-native       57f RUNNING                                    
+68427814   4 rguard-native       57f RUNNING                                    
+68427814   5 rguard-native       57f READY                                      
+68472865   1 pidin               62r REPLY          1                           
+--- pidin sample 3 during F3b_cpu_storm_hiprio (rguard-native), sampler at priority 62
+     pid tid name               prio STATE          Blocked                     
+68407325   1 rguard-native       63f NANOSLEEP                                  
+68419615   1 rguard-native       62f REPLY          1                           
+68427808   1 rguard-native       60f NANOSLEEP                                  
+68427810   1 rguard-native       60f RECEIVE        1                           
+68427810   2 rguard-native       10o RECEIVE        2                           
+68427812   1 rguard-native       58f NANOSLEEP                                  
+68427814   1 rguard-native       10o READY                                      
+68427814   2 rguard-native       57f RUNNING                                    
+68427814   3 rguard-native       57f RUNNING                                    
+68427814   4 rguard-native       57f RUNNING                                    
+68427814   5 rguard-native       57f READY                                      
+68497441   1 pidin               62r REPLY          1                           
+[bench 68407325] F3b_cpu_storm_hiprio   p99=166.1 ms max=166.1 ms violations=0 pass_rate=1.0000 PASS
+[bench 68407325] plat=qnx-native frame_pulses=275 frame_timeouts=4482 hmi_sent=0 hmi_drained=0

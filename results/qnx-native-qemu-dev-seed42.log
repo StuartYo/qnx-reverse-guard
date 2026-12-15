@@ -1,0 +1,11 @@
+[camsim 68964382] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+[bench 68952089] SIMULATED camera data. 200 run(s) per scenario, label=qnx-native-qemu
+[bench 68952089] F0_baseline            p99=17.5 ms max=17.8 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F1_ivi_crash           p99=18.1 ms max=19.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F2_mem_exhaust         p99=18.0 ms max=18.5 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F3a_cpu_storm          p99=17.8 ms max=18.1 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F3b_cpu_storm_hiprio   p99=17.6 ms max=18.4 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F4_display_restart     p99=17.7 ms max=18.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F5_queue_flood         p99=18.0 ms max=19.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] F6_combined            p99=17.9 ms max=89.5 ms violations=0 pass_rate=1.0000 PASS
+[bench 68952089] plat=qnx-native frame_pulses=72989 frame_timeouts=1195047 hmi_sent=23030443 hmi_drained=23030443
