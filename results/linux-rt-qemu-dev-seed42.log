@@ -1,0 +1,45 @@
+mkdir -p build/host/
+cc -O2 -g -std=c99 -Wall -Wextra -Werror=implicit-function-declaration -D_DEFAULT_SOURCE -o build/host/rguard src/main.c src/common.c src/roles.c src/ivi.c src/supervise.c src/bench.c src/stats.c src/eval.c src/plat_posix.c -lrt -lpthread -lm
+mkdir -p build/host/
+cc -O2 -g -std=c99 -Wall -Wextra -Werror=implicit-function-declaration -D_DEFAULT_SOURCE -o build/host/test_stats tests/test_stats.c src/stats.c -lm
+mkdir -p build/host/
+cc -O2 -g -std=c99 -Wall -Wextra -Werror=implicit-function-declaration -D_DEFAULT_SOURCE -o build/host/test_eval tests/test_eval.c src/eval.c -lm
+build/host/test_stats
+ok   p50 of 1..10
+ok   p90 of 1..10
+ok   p99 of 1..10
+ok   p0 clamps to min
+ok   max
+ok   mean
+ok   p99 of 1..1000
+ok   p99.9 of 1..1000
+ok   single value
+test_stats: all passed
+build/host/test_eval
+test_eval: all 112 checks passed
+python3 -m unittest discover -s tests
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 4.887s
+
+OK
+[camsim 867] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+[bench 865] SIMULATED camera data. 200 run(s) per scenario, label=linux-rt-qemu
+[bench 865] F0_baseline            p99=17.4 ms max=17.7 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] F1_ivi_crash           p99=17.7 ms max=17.8 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] F2_mem_exhaust         p99=17.9 ms max=18.3 ms violations=0 pass_rate=0.9800 FAIL
+[bench 865] F3a_cpu_storm          p99=17.8 ms max=18.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] F3b_cpu_storm_hiprio   p99=4000.0 ms max=4000.0 ms violations=199 pass_rate=0.0000 FAIL
+[bench 865] F4_display_restart     p99=18.3 ms max=19.0 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] F5_queue_flood         p99=17.7 ms max=18.1 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] F6_combined            p99=17.9 ms max=18.4 ms violations=0 pass_rate=1.0000 PASS
+[bench 865] plat=posix frame_pulses=0 frame_timeouts=0 hmi_sent=1065796 hmi_drained=1065796
+results.json consistent (8 scenario(s))
+  F1_ivi_crash: pass_rate=1.0
+  F2_mem_exhaust: pass_rate=0.98
+  F3a_cpu_storm: pass_rate=1.0
+  F3b_cpu_storm_hiprio: pass_rate=0.0
+  F4_display_restart: pass_rate=1.0
+  F5_queue_flood: pass_rate=1.0
+stop-loss not triggered: baseline misses the bar in at least one main scenario
+wrote results/linux-rt-dev-seed42.json
