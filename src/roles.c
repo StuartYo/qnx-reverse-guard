@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -100,9 +101,16 @@ int rg_rvc(void)
     uint64_t last_seq = 0;
     uint32_t last_epoch = 0;
     int64_t next;
+    /* Control run only: RG_RVC_PRIO=N runs the compositor at priority N,
+     * e.g. 58 to test the hand fix for F3b (docs/results.md, Control runs).
+     * Unset in every main run. */
+    const char *e = getenv("RG_RVC_PRIO");
+    int prio = (e && atoi(e) >= 1 && atoi(e) <= 99) ? atoi(e) : RG_PRIO_RVC;
     if (!s)
         return 1;
-    if (rg_set_rt(RG_PRIO_RVC) != 0)
+    if (prio != RG_PRIO_RVC)
+        rg_log("rvc", "control run: compositor priority %d", prio);
+    if (rg_set_rt(prio) != 0)
         rg_log("rvc", "SCHED_FIFO not permitted; running best effort");
     rg_lock_memory();
     rg_plat_frame_server_init(s);

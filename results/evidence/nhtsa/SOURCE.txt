@@ -1,0 +1,6 @@
+NHTSA recall records, raw JSON, read 2026-12-15 from the public API (no key):
+  https://api.nhtsa.gov/recalls/campaignNumber?campaignNumber=<NUMBER>
+Files: 25V744.json 25V657.json 25V369.json 26V560.json
+"PotentialNumberofUnitsAffected": 25V744 1,024,407; 25V657 393,838; 25V369 198,940; 26V560 239,130
+Sum: 1,856,315 (about 1.86 million). Each summary says the rear camera image may not
+display (or may freeze or show a blank screen), failing FMVSS No. 111.

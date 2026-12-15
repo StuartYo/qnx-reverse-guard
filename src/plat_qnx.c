@@ -31,6 +31,7 @@
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
@@ -87,6 +88,7 @@ static int housekeeping(rcvid_t rcvid, union rg_qmsg *m)
 static name_attach_t *g_frame_att;
 static int g_frame_coid = -1;
 static uint64_t g_frame_retry_at;
+static int g_pulse_prio;                     /* 0 = not read yet, -1 = sender's */
 
 int rg_plat_frame_server_init(struct rg_shm *s)
 {
@@ -117,8 +119,19 @@ void rg_plat_frame_notify(struct rg_shm *s, uint64_t seq)
         }
     }
     /* priority -1 = the calling thread's priority (60); value is a 64-bit
-     * long in 8.0 (MsgSendPulse() reference). */
-    if (MsgSendPulse(g_frame_coid, -1, RG_PULSE_FRAME, (long)seq) == -1) {
+     * long in 8.0 (MsgSendPulse() reference).
+     * Control run only: RG_PULSE_PRIO=N sends the pulse at priority N
+     * instead, so the effect of the pulse priority can be separated from
+     * the effect of blocking in MsgReceive (docs/results.md, Control runs).
+     * Unset (the default, and every main run): -1. */
+    if (g_pulse_prio == 0) {
+        const char *e = getenv("RG_PULSE_PRIO");
+        int v = e ? atoi(e) : 0;
+        g_pulse_prio = (v >= 1 && v <= 255) ? v : -1;
+        if (g_pulse_prio > 0)
+            rg_log("camsim", "control run: frame pulses sent at priority %d", g_pulse_prio);
+    }
+    if (MsgSendPulse(g_frame_coid, g_pulse_prio, RG_PULSE_FRAME, (long)seq) == -1) {
         name_close(g_frame_coid);                /* compositor restarted */
         g_frame_coid = -1;
         g_frame_retry_at = seq + 1;

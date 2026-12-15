@@ -118,3 +118,20 @@ final run is not allowed.
 * **Evidence counters** (`frame_pulses`, `frame_timeouts`) were added to
   the bench log before the dev runs (commit 984578c). They do not change
   any threshold or the results.json format.
+* **Control runs (2026-12-15, after the main runs).** Reviewers pointed out
+  that the native build changes two things at once: the frame-ready pulse
+  carries camsim's priority (60) into the compositor, and the compositor
+  blocks in `MsgReceive` instead of polling shared memory every 2 ms. Two
+  control runs repeat F3b (200 events, seed 42, same guests) with ONE
+  setting changed, through environment variables that are unset in every
+  main run: `RG_PULSE_PRIO` (`src/plat_qnx.c`, priority of the pulse) and
+  `RG_RVC_PRIO` (`src/roles.c`, the compositor's priority). Scripts:
+  `baseline/qnx/run-control.sh`, `baseline/linux/run-control.sh`.
+  E1, native build with the pulse at 55: F3b 0 of 200 passed, 200 events
+  with no frame within 4000 ms; `pidin` shows the compositor at `55f READY`
+  behind the storm threads at `57f RUNNING`
+  (`results/evidence/qnx-native-qemu-control-pulse55-pidin-F3b.txt`). So the
+  fix in the main run is the priority that travels with the frame, not
+  blocking receive by itself.
+  E2, Linux PREEMPT_RT with the compositor at 58: no event late, every first frame within 18.6 ms (main run: 199 with no frame within 4000 ms), but 8 of 200 events dropped frames (up to 89, budget 0), so 192 of 200 passed and F3b still fails the frozen thresholds. Raising the compositor by hand fixes the starvation, measured rather than inferred; the cause of the remaining drops was not investigated.
+  Table: `docs/results.md`, "Control runs". No threshold changed.

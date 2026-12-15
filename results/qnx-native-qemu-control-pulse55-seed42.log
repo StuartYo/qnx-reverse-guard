@@ -1,0 +1,5 @@
+[camsim 921631] SIMULATED camera source started (synthetic frames, 160x120 @30fps)
+[bench 892951] SIMULATED camera data. 200 run(s) per scenario, label=qnx-native-qemu-control-pulse55
+[camsim 921631] control run: frame pulses sent at priority 55
+[bench 892951] F3b_cpu_storm_hiprio   p99=4000.0 ms max=4000.0 ms violations=200 pass_rate=0.0000 FAIL
+[bench 892951] plat=qnx-native frame_pulses=27692 frame_timeouts=24653 hmi_sent=0 hmi_drained=0
